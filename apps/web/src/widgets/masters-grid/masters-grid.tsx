@@ -1,12 +1,13 @@
 'use client';
 
-import type { CatalogPage, MasterSummary, MastersQuery } from '@e-master/api';
-import { Button, EmptyState, notify } from '@e-master/ui';
+import { ALL_DISTRICTS, type CatalogPage, type MasterSummary, type MastersQuery } from '@e-master/api';
+import { Button, EmptyState, notify, Reveal } from '@e-master/ui';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useState, useTransition } from 'react';
 import { MasterCard } from '@/entities/master/master-card';
 import { loadMastersAction } from '@/server/actions/misc';
+import { activeFilterCount } from '@/shared/filters';
 import { ROUTES } from '@/shared/routes';
 import { useErrorMessage } from '@/shared/use-error-message';
 
@@ -32,26 +33,29 @@ export function MastersGrid({ initial, query }: MastersGridProps) {
     });
 
   if (items.length === 0) {
+    const filtered = activeFilterCount({ category: query.category ?? null, district: query.district ?? ALL_DISTRICTS, q: query.q }) > 0;
     return (
       <EmptyState className="mt-5 flex flex-col items-center gap-4">
         {t('masters.empty')}
-        <Button asChild variant="secondary" size="md">
-          <Link href={ROUTES.masters}>{t('common.resetFilters')}</Link>
-        </Button>
+        {filtered && (
+          <Button asChild variant="secondary" size="md">
+            <Link href={ROUTES.masters}>{t('common.resetFilters')}</Link>
+          </Button>
+        )}
       </EmptyState>
     );
   }
 
   return (
     <>
-      <div className="mt-5 grid grid-cols-[repeat(auto-fill,minmax(min(100%,290px),1fr))] gap-3 md:gap-4">
+      <Reveal stagger className="mt-5 grid grid-cols-[repeat(auto-fill,minmax(min(100%,290px),1fr))] gap-3 md:gap-4">
         {items.map((master) => (
           <MasterCard key={master.id} master={master} />
         ))}
-      </div>
+      </Reveal>
       {cursor && (
         <div className="mt-6 flex justify-center">
-          <Button variant="secondary" size="lg" disabled={pending} onClick={loadMore} className="w-full font-medium md:w-auto">
+          <Button variant="secondary" size="lg" loading={pending} onClick={loadMore} className="w-full font-medium md:w-auto">
             {t('common.showMore')}
           </Button>
         </div>

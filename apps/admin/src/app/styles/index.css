@@ -1,0 +1,20 @@
+@import 'tailwindcss';
+@import '@e-master/ui/theme.css';
+
+@source '../../../../../packages/ui/src';
+
+:root {
+  --font-geist: 'Geist';
+  --font-inter: 'Inter';
+  --font-geist-mono: 'Geist Mono';
+}
+
+html {
+  background: var(--bg);
+}
+
+body {
+  min-height: 100dvh;
+  margin: 0;
+  overflow-x: clip;
+}

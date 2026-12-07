@@ -5,6 +5,7 @@ import { Button, MonoLabel, PathIcon } from '@e-master/ui';
 import { useTranslations } from 'next-intl';
 import { useAuth } from '@/features/auth';
 import { ReportButton } from '@/features/report/report-button';
+import { CONTACT_CARD_ID } from '@/shared/anchors';
 import { ICONS } from '@/shared/icons';
 import { Price } from '@/shared/price';
 
@@ -14,7 +15,7 @@ export function MasterContactCard({ master }: { master: MasterDetail }) {
   const contact = master.contact;
 
   return (
-    <aside className="sheen flex flex-col gap-3.5 rounded-xl border border-line-2 bg-s1 p-[18px] shadow-2 lg:sticky lg:top-[84px]">
+    <aside id={CONTACT_CARD_ID} className="sheen flex scroll-mt-24 flex-col gap-3.5 rounded-xl border border-line-2 bg-s1 p-[18px] shadow-2 lg:sticky lg:top-[84px]">
       <Price value={master.priceFrom} unit={master.priceUnit} size="lg" />
       {contact ? (
         <>

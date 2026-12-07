@@ -48,7 +48,7 @@ export function RenameForm({ name, phone }: { name: string | null; phone: string
           className={dirty ? 'pr-[92px]' : undefined}
           suffix={
             dirty && (
-              <Button type="submit" size="sm" disabled={pending} className="h-8">
+              <Button type="submit" size="sm" loading={pending} className="h-8">
                 {t('common.save')}
               </Button>
             )

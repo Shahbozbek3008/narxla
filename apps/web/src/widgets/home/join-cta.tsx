@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Eyebrow, PathIcon, SectionTitle } from '@e-master/ui';
+import { Button, Eyebrow, PathIcon, Reveal, SectionTitle } from '@e-master/ui';
 import { useTranslations } from 'next-intl';
 import { useAuthGate } from '@/features/auth';
 import { ICONS } from '@/shared/icons';
@@ -12,8 +12,14 @@ export function JoinCta() {
   const { goProfile } = useAuthGate();
 
   return (
-    <section className="relative mt-[clamp(40px,8vw,104px)] grid items-center gap-6 overflow-hidden rounded-[20px] border border-line-2 bg-s1 p-[clamp(28px,5vw,56px)] md:grid-cols-2">
-      <div aria-hidden className="pointer-events-none absolute -top-[200px] -right-[160px] h-[460px] w-[600px] bg-[radial-gradient(ellipse_at_center,var(--glow),transparent_62%)]" />
+    <Reveal
+      as="section"
+      className="relative mt-[clamp(40px,8vw,104px)] grid items-center gap-6 overflow-hidden rounded-[20px] border border-line-2 bg-s1 p-[clamp(28px,5vw,56px)] md:grid-cols-2"
+    >
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -top-[200px] -right-[160px] h-[460px] w-[600px] bg-[radial-gradient(ellipse_at_center,var(--glow),transparent_62%)]"
+      />
       <div className="relative">
         <Eyebrow>{t('joinEyebrow')}</Eyebrow>
         <SectionTitle className="mt-2.5">{t('joinTitle')}</SectionTitle>
@@ -30,6 +36,6 @@ export function JoinCta() {
           {t('joinCta')}
         </Button>
       </div>
-    </section>
+    </Reveal>
   );
 }

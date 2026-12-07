@@ -1,6 +1,6 @@
 'use client';
 
-import { Form, FormSwitch, notify } from '@e-master/ui';
+import { cn, FormSwitch, notify } from '@e-master/ui';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useId, useTransition } from 'react';
@@ -10,7 +10,7 @@ import { useErrorMessage } from '@/shared/use-error-message';
 
 type BusyValues = { busy: boolean };
 
-export function BusyToggle({ busy }: { busy: boolean }) {
+export function BusyToggle({ busy, className }: { busy: boolean; className?: string }) {
   const t = useTranslations('profile');
   const router = useRouter();
   const errorMessage = useErrorMessage();
@@ -31,16 +31,14 @@ export function BusyToggle({ busy }: { busy: boolean }) {
     });
 
   return (
-    <Form form={form} onSubmit={() => undefined}>
-      <div className="flex items-center justify-between gap-4 rounded-xl border border-line bg-s1 p-[18px]">
-        <div>
-          <label htmlFor={id} className="text-[15px] font-semibold">
-            {t('busyTitle')}
-          </label>
-          <p className="m-0 mt-0.5 text-[13px] text-fg-3">{t('busyText')}</p>
-        </div>
-        <FormSwitch<BusyValues, 'busy'> name="busy" id={id} disabled={pending} onCheckedChange={change} />
+    <div className={cn('flex items-center justify-between gap-4 rounded-xl border border-line bg-s1 p-[18px]', className)}>
+      <div>
+        <label htmlFor={id} className="text-[15px] font-semibold">
+          {t('busyTitle')}
+        </label>
+        <p className="m-0 mt-0.5 text-[13px] text-fg-3">{t('busyText')}</p>
       </div>
-    </Form>
+      <FormSwitch<BusyValues, 'busy'> name="busy" control={form.control} id={id} disabled={pending} onCheckedChange={change} />
+    </div>
   );
 }

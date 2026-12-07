@@ -1,0 +1,139 @@
+import { Skeleton } from '@e-master/ui';
+
+const range = (count: number) => Array.from({ length: count }, (_, index) => index);
+
+function HeadingSkeleton() {
+  return (
+    <>
+      <Skeleton className="h-8 w-[min(320px,70%)]" />
+      <Skeleton className="mt-3 h-4 w-[min(460px,90%)]" />
+    </>
+  );
+}
+
+function FiltersSkeleton({ count }: { count: number }) {
+  return (
+    <div className="mt-5 flex gap-2">
+      {range(count).map((index) => (
+        <Skeleton key={index} className="h-[42px] flex-1 rounded-[10px] md:max-w-[240px] md:first:max-w-none" />
+      ))}
+    </div>
+  );
+}
+
+function MasterCardSkeleton() {
+  return (
+    <div className="overflow-hidden rounded-xl border border-line bg-s1">
+      <div className="grid grid-cols-3 gap-0.5">
+        {range(3).map((index) => (
+          <Skeleton key={index} className="aspect-square rounded-none" />
+        ))}
+      </div>
+      <div className="flex flex-col gap-3 p-4">
+        <div className="flex items-center gap-3">
+          <Skeleton className="size-10 rounded-full" />
+          <div className="flex-1">
+            <Skeleton className="h-4 w-2/3" />
+            <Skeleton className="mt-2 h-3 w-1/3" />
+          </div>
+        </div>
+        <Skeleton className="h-3 w-1/2" />
+        <Skeleton className="h-5 w-full" />
+      </div>
+    </div>
+  );
+}
+
+function JobCardSkeleton() {
+  return (
+    <div className="grid grid-cols-[76px_minmax(0,1fr)] gap-3.5 rounded-xl border border-line bg-s1 p-3">
+      <Skeleton className="aspect-square" />
+      <div className="flex flex-col gap-2 py-0.5">
+        <Skeleton className="h-3 w-1/3" />
+        <Skeleton className="h-4 w-4/5" />
+        <Skeleton className="h-3 w-1/2" />
+      </div>
+    </div>
+  );
+}
+
+export function MastersSkeleton() {
+  return (
+    <div aria-busy>
+      <HeadingSkeleton />
+      <FiltersSkeleton count={3} />
+      <div className="mt-5 grid grid-cols-[repeat(auto-fill,minmax(min(100%,290px),1fr))] gap-3 md:gap-4">
+        {range(6).map((index) => (
+          <MasterCardSkeleton key={index} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function JobsSkeleton() {
+  return (
+    <div aria-busy>
+      <HeadingSkeleton />
+      <FiltersSkeleton count={2} />
+      <div className="mt-4 grid items-start gap-4 md:grid-cols-[360px_minmax(0,1fr)] xl:grid-cols-[440px_minmax(0,1fr)]">
+        <div className="flex flex-col gap-2">
+          <Skeleton className="h-4 w-40" />
+          {range(5).map((index) => (
+            <JobCardSkeleton key={index} />
+          ))}
+        </div>
+        <Skeleton className="hidden h-[calc(100vh-220px)] rounded-xl md:block" />
+      </div>
+    </div>
+  );
+}
+
+export function DetailSkeleton({ avatar = false }: { avatar?: boolean }) {
+  return (
+    <div aria-busy>
+      <Skeleton className="h-4 w-24" />
+      <div className="mt-4 grid items-start gap-7 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="flex min-w-0 flex-col gap-6">
+          <div className="flex items-center gap-4">
+            {avatar && <Skeleton className="size-14 shrink-0 rounded-full md:size-[72px]" />}
+            <div className="flex-1">
+              <Skeleton className="h-7 w-3/4" />
+              <Skeleton className="mt-3 h-4 w-1/3" />
+            </div>
+          </div>
+          <Skeleton className="aspect-[16/9] w-full rounded-xl" />
+          <div className="flex flex-col gap-2">
+            <Skeleton className="h-4 w-full" />
+            <Skeleton className="h-4 w-11/12" />
+            <Skeleton className="h-4 w-2/3" />
+          </div>
+        </div>
+        <Skeleton className="h-[220px] rounded-xl" />
+      </div>
+    </div>
+  );
+}
+
+export function ProfileSkeleton() {
+  return (
+    <div aria-busy className="mx-auto max-w-[720px]">
+      <Skeleton className="h-8 w-48" />
+      <Skeleton className="mt-3 h-4 w-64" />
+      <Skeleton className="mt-6 h-[72px] rounded-xl" />
+      <Skeleton className="mt-4 h-[260px] rounded-xl" />
+    </div>
+  );
+}
+
+export function FormSkeleton() {
+  return (
+    <div aria-busy className="mx-auto max-w-[720px]">
+      <Skeleton className="h-8 w-56" />
+      <Skeleton className="mt-3 h-4 w-72" />
+      {range(3).map((index) => (
+        <Skeleton key={index} className="mt-4 h-[180px] rounded-xl first-of-type:mt-6" />
+      ))}
+    </div>
+  );
+}

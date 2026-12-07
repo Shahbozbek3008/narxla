@@ -1,12 +1,15 @@
 'use client';
 
 import { JOB_LIFETIME_DAYS, JOB_STATUS_TONE, type MyJob } from '@e-master/api';
-import { Button, PathIcon, StatusBadge } from '@e-master/ui';
+import { relativeTime } from '@e-master/i18n';
+import { Button, COLLAPSE_EXIT, PathIcon, Reveal, StatusBadge } from '@e-master/ui';
+import { AnimatePresence } from 'motion/react';
+import * as m from 'motion/react-m';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useState } from 'react';
 import { JobActionsSheet } from '@/features/manage-job/job-actions-sheet';
-import { relativeTime } from '@/i18n/relative-time';
+import { useJobCommands } from '@/features/manage-job/use-job-commands';
 import { ICONS } from '@/shared/icons';
 import { ROUTES } from '@/shared/routes';
 import { useDistrictName } from '@/shared/use-district-names';
@@ -17,7 +20,11 @@ function MyJobRow({ job, now, onActions }: { job: MyJob; now: number; onActions:
   const posted = relativeTime(job.createdAt, now);
 
   return (
-    <li className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line px-4 py-3.5 last:border-b-0">
+    <m.li
+      layout="position"
+      exit={COLLAPSE_EXIT}
+      className="flex flex-wrap items-center gap-x-3 gap-y-2 overflow-hidden border-b border-line px-4 py-3.5 last:border-b-0"
+    >
       <div className="min-w-0 flex-[1_1_180px]">
         <div className="text-sm font-semibold">
           {job.status === 'ACTIVE' ? (
@@ -39,23 +46,37 @@ function MyJobRow({ job, now, onActions }: { job: MyJob; now: number; onActions:
           </div>
         )}
       </div>
-      <StatusBadge label={t(`jobStatus.${job.status}`)} tone={JOB_STATUS_TONE[job.status]} />
+      <m.span
+        key={job.status}
+        initial={{ opacity: 0, scale: 0.85 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ type: 'spring', stiffness: 500, damping: 28 }}
+        className="inline-flex"
+      >
+        <StatusBadge label={t(`jobStatus.${job.status}`)} tone={JOB_STATUS_TONE[job.status]} />
+      </m.span>
       <button
         type="button"
         aria-label={t('profile.actions')}
         onClick={onActions}
-        className="grid size-8 place-items-center rounded-md text-fg-3 transition-colors hover:bg-s3 hover:text-fg"
+        className="grid size-8 place-items-center rounded-md text-fg-3 transition-[background-color,color,scale] hover:bg-s3 hover:text-fg active:scale-90"
       >
         <PathIcon d={ICONS.more} size={16} />
       </button>
-    </li>
+    </m.li>
   );
 }
 
 export function MyJobs({ jobs, now }: { jobs: MyJob[]; now: number }) {
   const t = useTranslations('profile');
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const selected = jobs.find((job) => job.id === selectedId) ?? null;
+  const { jobs: visibleJobs, run } = useJobCommands(jobs);
+  const [selected, setSelected] = useState<MyJob | null>(null);
+  const [open, setOpen] = useState(false);
+
+  const openActions = (job: MyJob) => {
+    setSelected(job);
+    setOpen(true);
+  };
 
   return (
     <section className="mt-7">
@@ -66,18 +87,20 @@ export function MyJobs({ jobs, now }: { jobs: MyJob[]; now: number }) {
         </Button>
       </div>
       <div className="mt-3 overflow-hidden rounded-xl border border-line bg-s1">
-        {jobs.length === 0 ? (
-          <div className="px-4 py-7 text-center text-sm text-fg-3">{t('noJobs')}</div>
+        {visibleJobs.length === 0 ? (
+          <div className="animate-screen-in px-4 py-7 text-center text-sm text-fg-3">{t('noJobs')}</div>
         ) : (
-          <ul className="m-0 list-none p-0">
-            {jobs.map((job) => (
-              <MyJobRow key={job.id} job={job} now={now} onActions={() => setSelectedId(job.id)} />
-            ))}
-          </ul>
+          <Reveal as="ul" stagger className="m-0 list-none p-0">
+            <AnimatePresence initial={false}>
+              {visibleJobs.map((job) => (
+                <MyJobRow key={job.id} job={job} now={now} onActions={() => openActions(job)} />
+              ))}
+            </AnimatePresence>
+          </Reveal>
         )}
       </div>
       <p className="m-0 mt-2 text-xs text-fg-3">{t('jobsNote', { days: JOB_LIFETIME_DAYS })}</p>
-      {selected && <JobActionsSheet job={selected} open={selectedId !== null} onOpenChange={(open) => !open && setSelectedId(null)} />}
+      {selected && <JobActionsSheet job={selected} open={open} onOpenChange={setOpen} onCommand={(command) => run(selected.id, command)} />}
     </section>
   );
 }

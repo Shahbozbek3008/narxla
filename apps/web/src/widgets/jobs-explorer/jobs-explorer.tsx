@@ -1,8 +1,9 @@
 'use client';
 
 import { shortBudget, type JobSummary } from '@e-master/api';
-import { cn, EmptyState, PathIcon } from '@e-master/ui';
+import { Button, cn, EmptyState, PathIcon, Reveal } from '@e-master/ui';
 import { useTranslations } from 'next-intl';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import { JobCard } from '@/entities/job/job-card';
@@ -15,9 +16,9 @@ import { MapView, type MapMarker } from '@/widgets/map/map-view';
 
 type View = 'list' | 'map';
 
-type JobsExplorerProps = { jobs: JobSummary[]; now: number; district: string };
+type JobsExplorerProps = { jobs: JobSummary[]; now: number; district: string; filtered: boolean };
 
-export function JobsExplorer({ jobs, now, district }: JobsExplorerProps) {
+export function JobsExplorer({ jobs, now, district, filtered }: JobsExplorerProps) {
   const t = useTranslations();
   const districtName = useDistrictName();
   const router = useRouter();
@@ -47,20 +48,35 @@ export function JobsExplorer({ jobs, now, district }: JobsExplorerProps) {
   return (
     <>
       <div className="mt-4 grid items-start gap-4 md:grid-cols-[360px_minmax(0,1fr)] xl:grid-cols-[440px_minmax(0,1fr)]">
-        <div className={cn('min-w-0 flex-col gap-2 md:flex', view === 'list' ? 'flex' : 'hidden')}>
+        <Reveal key={fitKey} stagger className={cn('min-w-0 flex-col gap-2 md:flex', view === 'list' ? 'flex' : 'hidden')}>
           <div className="text-[13px] text-fg-3">{t('jobs.count', { count: jobs.length, district: districtName(district) })}</div>
           {jobs.map((job) => (
             <JobCard key={job.id} job={job} now={now} active={job.id === selected} onHover={setSelected} />
           ))}
-          {jobs.length === 0 && <EmptyState className="py-10">{t('jobs.empty')}</EmptyState>}
-        </div>
+          {jobs.length === 0 && (
+            <EmptyState className="flex flex-col items-center gap-4 py-10">
+              {t('jobs.empty')}
+              {filtered && (
+                <Button asChild variant="secondary" size="md">
+                  <Link href={ROUTES.jobs}>{t('common.resetFilters')}</Link>
+                </Button>
+              )}
+            </EmptyState>
+          )}
+        </Reveal>
         <div
           className={cn(
             'relative isolate h-[calc(100dvh-300px)] min-h-[320px] overflow-hidden rounded-xl border border-line bg-s2 md:sticky md:top-[84px] md:block md:h-[calc(100vh-220px)]',
             view === 'map' ? 'block' : 'hidden',
           )}
         >
-          <MapView markers={markers} fitKey={fitKey} onMarkerClick={(id) => router.push(ROUTES.job(id))} />
+          <MapView
+            markers={markers}
+            fitKey={fitKey}
+            followActive
+            onMarkerHover={setSelected}
+            onMarkerClick={(id) => router.push(ROUTES.job(id))}
+          />
           {!viewer && (
             <MapNotice placement="top">
               {t('jobs.approximateNote')}

@@ -6,6 +6,7 @@ import { RenameForm } from '@/features/rename-user/rename-form';
 import { getApi, getViewer } from '@/server/api';
 import { ROUTES } from '@/shared/routes';
 import { MasterDashboard } from '@/widgets/master-dashboard/master-dashboard';
+import { requestTime } from '@/server/clock';
 import { MyJobs } from '@/widgets/my-jobs/my-jobs';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -32,7 +33,7 @@ export default async function ProfilePage() {
     <div className="mx-auto max-w-[720px] animate-screen-in">
       <h1 className="m-0 font-display text-[clamp(22px,3vw,32px)] font-semibold tracking-[-0.04em]">{t('title')}</h1>
       <RenameForm name={viewer.name} phone={viewer.phone} />
-      {jobs && <MyJobs jobs={jobs} now={Date.now()} />}
+      {jobs && <MyJobs jobs={jobs} now={requestTime()} />}
       <LogoutButton className="mt-5 text-sm text-fg-2" />
     </div>
   );

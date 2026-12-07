@@ -17,8 +17,9 @@ export function MasterCard({ master, compact = false }: MasterCardProps) {
   return (
     <Link
       href={ROUTES.master(master.id)}
+      data-spotlight
       className={cn(
-        'group relative flex flex-col overflow-hidden rounded-xl border border-line bg-s1 text-fg transition-[border-color,box-shadow,transform] duration-200 ease-out hover:-translate-y-0.5 hover:border-line-2 hover:text-fg hover:shadow-2',
+        'group relative flex flex-col overflow-hidden rounded-xl border border-line bg-s1 text-fg transition-[border-color,box-shadow,translate,scale] duration-200 ease-out hover:-translate-y-0.5 active:scale-[.98] hover:border-line-2 hover:text-fg hover:shadow-2',
         !compact && 'sheen shadow-1',
       )}
     >

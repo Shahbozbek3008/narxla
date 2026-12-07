@@ -1,4 +1,4 @@
-import { PathIcon } from '@e-master/ui';
+import { PathIcon, Reveal } from '@e-master/ui';
 import { useTranslations } from 'next-intl';
 import { ICONS } from '@/shared/icons';
 import { SectionHeading } from './section-heading';
@@ -13,9 +13,9 @@ export function HowItWorks() {
   ] as const;
 
   return (
-    <section className="mt-[clamp(40px,8vw,104px)]">
+    <Reveal as="section" className="mt-[clamp(40px,8vw,104px)]">
       <SectionHeading eyebrow={t('howEyebrow')} title={t('howTitle')} />
-      <div className="mt-5 grid gap-4 md:grid-cols-2">
+      <Reveal stagger className="mt-5 grid gap-4 md:grid-cols-2">
         {columns.map((column) => (
           <div key={column.key} className="overflow-hidden rounded-2xl border border-line bg-s1">
             <h3 className="m-0 flex items-center gap-2.5 border-b border-line px-5 py-3.5 text-[15px] font-semibold">
@@ -35,7 +35,7 @@ export function HowItWorks() {
             </ol>
           </div>
         ))}
-      </div>
-    </section>
+      </Reveal>
+    </Reveal>
   );
 }

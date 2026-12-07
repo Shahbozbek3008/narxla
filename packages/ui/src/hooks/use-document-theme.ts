@@ -1,7 +1,7 @@
 'use client';
 
-import { resolveTheme } from '@e-master/ui';
 import { useSyncExternalStore } from 'react';
+import { resolveTheme, type Theme } from '../lib/theme';
 
 function subscribe(notify: () => void) {
   const observer = new MutationObserver(notify);
@@ -9,9 +9,9 @@ function subscribe(notify: () => void) {
   return () => observer.disconnect();
 }
 
-export const useDocumentTheme = () =>
+export const useDocumentTheme = (): Theme =>
   useSyncExternalStore(
     subscribe,
     () => resolveTheme(document.documentElement.dataset.theme),
-    () => 'dark' as const,
+    () => 'dark',
   );

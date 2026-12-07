@@ -2,6 +2,7 @@ import { Lead, PageTitle } from '@e-master/ui';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { CatalogFilters } from '@/features/catalog-filters/catalog-filters';
+import { CatalogResults, CatalogTransition } from '@/features/catalog-filters/catalog-transition';
 import { getApi } from '@/server/api';
 import { parseFilters, toQuery, type SearchParams } from '@/shared/filters';
 import { MastersGrid } from '@/widgets/masters-grid/masters-grid';
@@ -21,8 +22,12 @@ export default async function MastersPage({ searchParams }: { searchParams: Prom
     <div className="animate-screen-in">
       <PageTitle>{t('title')}</PageTitle>
       <Lead>{t('lead')}</Lead>
-      <CatalogFilters filters={filters} counts={page.categoryCounts} searchable />
-      <MastersGrid key={JSON.stringify(query)} initial={page} query={query} />
+      <CatalogTransition>
+        <CatalogFilters filters={filters} counts={page.categoryCounts} searchable />
+        <CatalogResults>
+          <MastersGrid key={JSON.stringify(query)} initial={page} query={query} />
+        </CatalogResults>
+      </CatalogTransition>
     </div>
   );
 }

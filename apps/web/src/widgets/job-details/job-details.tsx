@@ -3,7 +3,7 @@ import { BlockTitle, StatusBadge } from '@e-master/ui';
 import { JOB_STATUS_TONE } from '@e-master/api';
 import { useTranslations } from 'next-intl';
 import { ReportButton } from '@/features/report/report-button';
-import { relativeTime } from '@/i18n/relative-time';
+import { relativeTime } from '@e-master/i18n';
 import { BackLink } from '@/shared/back-link';
 import { ROUTES } from '@/shared/routes';
 import { useDistrictName } from '@/shared/use-district-names';

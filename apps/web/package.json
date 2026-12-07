@@ -16,6 +16,7 @@
     "@e-master/ui": "*",
     "@hookform/resolvers": "7.0.12",
     "leaflet": "1.9.4",
+    "motion": "^15.0.1",
     "next": "15.5.29",
     "next-intl": "4.16.3",
     "react": "19.3.1",

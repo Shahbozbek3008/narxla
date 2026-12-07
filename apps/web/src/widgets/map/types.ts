@@ -14,6 +14,8 @@ export type MapViewProps = {
   fitKey: string;
   zoom?: number;
   pickable?: boolean;
+  followActive?: boolean;
   onMarkerClick?: (id: string) => void;
+  onMarkerHover?: (id: string) => void;
   onPick?: (point: GeoPoint) => void;
 };

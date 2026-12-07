@@ -1,4 +1,4 @@
-import { resolveTheme, THEME_COOKIE } from '@e-master/ui';
+import { MOTION_SCRIPT, resolveTheme, THEME_COOKIE } from '@e-master/ui';
 import type { Metadata, Viewport } from 'next';
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getTranslations } from 'next-intl/server';
@@ -42,6 +42,9 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
 
   return (
     <html lang={locale} data-theme={theme} className={`${geist.variable} ${inter.variable} ${geistMono.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: MOTION_SCRIPT }} />
+      </head>
       <body className="bg-bg pb-[72px] font-sans text-fg antialiased md:pb-0">
         <NextIntlClientProvider>
           <Providers viewer={viewer}>

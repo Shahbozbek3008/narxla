@@ -49,7 +49,7 @@ export function CloseJobDialog({ jobId, title, open, onOpenChange }: CloseJobDia
           <Button variant="outline" size="md" className="h-[42px]" onClick={() => onOpenChange(false)}>
             {t('common.cancel')}
           </Button>
-          <Button type="submit" size="md" disabled={pending} className="h-[42px]">
+          <Button type="submit" size="md" loading={pending} className="h-[42px]">
             {t('job.close')}
           </Button>
         </div>

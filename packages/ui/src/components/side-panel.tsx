@@ -25,7 +25,7 @@ export function SidePanel({ open, onOpenChange, label, title, footer, children }
   if (mobile) {
     return (
       <Drawer open={open} onOpenChange={onOpenChange}>
-        <DrawerContent className="h-[85dvh] max-h-[85dvh] bg-bg pb-0">
+        <DrawerContent data-side-panel className="h-[85dvh] max-h-[85dvh] bg-bg pb-0">
           <DrawerTitle className="sr-only">{title}</DrawerTitle>
           <div className="flex-1 overflow-y-auto px-5 pb-5">{children}</div>
           {footer && <div className="flex gap-2 border-t border-line px-5 pt-3.5 pb-[calc(14px+env(safe-area-inset-bottom))]">{footer}</div>}
@@ -39,6 +39,7 @@ export function SidePanel({ open, onOpenChange, label, title, footer, children }
       <DialogPrimitive.Portal>
         <DialogOverlay className="z-[100] backdrop-blur-none bg-black/50" />
         <DialogPrimitive.Content
+          data-side-panel
           className={cn(
             'fixed top-0 right-0 bottom-0 z-[101] flex w-[min(480px,100vw)] flex-col border-l border-line bg-bg shadow-3 outline-none',
             'data-[state=closed]:animate-side-out data-[state=open]:animate-side-in',

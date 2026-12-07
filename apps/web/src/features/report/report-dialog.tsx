@@ -70,7 +70,7 @@ export function ReportDialog({ subject, open, onOpenChange }: ReportDialogProps)
           <Button variant="outline" size="md" className="h-[42px]" onClick={() => close(false)}>
             {t('common.cancel')}
           </Button>
-          <Button type="submit" variant="danger" size="md" disabled={pending} aria-disabled={!reason} className="h-[42px] aria-disabled:opacity-45">
+          <Button type="submit" variant="danger" size="md" loading={pending} aria-disabled={!reason} className="h-[42px] aria-disabled:opacity-45">
             {t('report.submit')}
           </Button>
         </div>

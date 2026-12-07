@@ -2,8 +2,10 @@ import { Lead, PageTitle } from '@e-master/ui';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { CatalogFilters } from '@/features/catalog-filters/catalog-filters';
+import { CatalogResults, CatalogTransition } from '@/features/catalog-filters/catalog-transition';
 import { getApi, getViewer } from '@/server/api';
-import { parseFilters, toQuery, type SearchParams } from '@/shared/filters';
+import { activeFilterCount, parseFilters, toQuery, type SearchParams } from '@/shared/filters';
+import { requestTime } from '@/server/clock';
 import { JobsExplorer } from '@/widgets/jobs-explorer/jobs-explorer';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -20,8 +22,12 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
     <div className="animate-screen-in">
       <PageTitle>{t('jobs.title')}</PageTitle>
       <Lead>{viewer ? t('jobs.leadUser') : t('jobs.leadGuest')}</Lead>
-      <CatalogFilters filters={filters} counts={page.categoryCounts} />
-      <JobsExplorer jobs={page.items} now={Date.now()} district={filters.district} />
+      <CatalogTransition>
+        <CatalogFilters filters={filters} counts={page.categoryCounts} />
+        <CatalogResults>
+          <JobsExplorer jobs={page.items} now={requestTime()} district={filters.district} filtered={activeFilterCount(filters) > 0} />
+        </CatalogResults>
+      </CatalogTransition>
     </div>
   );
 }

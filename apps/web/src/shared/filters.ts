@@ -36,3 +36,6 @@ export const toQuery = ({ category, district, q }: CatalogFilters) => ({
   district,
   q: q || undefined,
 });
+
+export const activeFilterCount = ({ category, district, q }: Pick<CatalogFilters, 'category' | 'district'> & { q?: string }) =>
+  [category, district !== ALL_DISTRICTS, q?.trim()].filter(Boolean).length;

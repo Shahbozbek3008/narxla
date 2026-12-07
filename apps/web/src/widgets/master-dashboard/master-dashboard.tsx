@@ -45,12 +45,8 @@ export function MasterDashboard({ viewer, profile }: { viewer: SessionUser; prof
           </Button>
         )}
       </div>
-      <MasterProfileForm
-        profile={profile}
-        name={viewer.name}
-        phone={viewer.phone}
-        header={profile && profile.status !== 'BLOCKED' ? <BusyToggle busy={profile.busy} /> : null}
-      />
+      {profile && profile.status !== 'BLOCKED' && <BusyToggle busy={profile.busy} className="mt-5" />}
+      <MasterProfileForm profile={profile} name={viewer.name} phone={viewer.phone} />
     </>
   );
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { cn, Eyebrow, SectionTitle } from '@e-master/ui';
+import { cn, Eyebrow, Reveal, SectionTitle } from '@e-master/ui';
 import { Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
@@ -15,7 +15,10 @@ export function Faq() {
   const [open, setOpen] = useState<Question | null>(QUESTIONS[0]);
 
   return (
-    <section className="mt-[clamp(40px,8vw,104px)] grid gap-[clamp(24px,5vw,64px)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
+    <Reveal
+      as="section"
+      className="mt-[clamp(40px,8vw,104px)] grid gap-[clamp(24px,5vw,64px)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]"
+    >
       <div>
         <Eyebrow>{t('faqEyebrow')}</Eyebrow>
         <SectionTitle className="mt-2.5">{t('faqTitle')}</SectionTitle>
@@ -41,7 +44,10 @@ export function Faq() {
               <div
                 id={panelId}
                 role="region"
-                className={cn('grid transition-[grid-template-rows] duration-300 ease-[cubic-bezier(.16,1,.3,1)]', expanded ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]')}
+                className={cn(
+                  'grid transition-[grid-template-rows] duration-300 ease-[cubic-bezier(.16,1,.3,1)]',
+                  expanded ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]',
+                )}
               >
                 <div className="overflow-hidden">
                   <p className="m-0 pr-8 pb-[18px] text-[15px] leading-6 text-fg-2">{t(`faq.${question}.a`)}</p>
@@ -51,6 +57,6 @@ export function Faq() {
           );
         })}
       </div>
-    </section>
+    </Reveal>
   );
 }

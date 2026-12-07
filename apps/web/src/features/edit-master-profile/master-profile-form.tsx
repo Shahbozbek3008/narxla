@@ -5,7 +5,7 @@ import { Button, Form, FormChoiceGroup, FormInput, FormSelect, FormTextarea, Inp
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
-import { useMemo, useTransition, type ReactNode } from 'react';
+import { useMemo, useTransition } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { LogoutButton } from '@/features/logout/logout-button';
 import { FormMediaField } from '@/features/upload-media/form-media-field';
@@ -25,7 +25,7 @@ import {
   type MasterProfileValues,
 } from './master-profile-schema';
 
-type MasterProfileFormProps = { profile: MyMasterProfile | null; name: string | null; phone: string; header?: ReactNode };
+type MasterProfileFormProps = { profile: MyMasterProfile | null; name: string | null; phone: string };
 
 const DIGITS = /\D/g;
 
@@ -36,7 +36,7 @@ const parseInteger = (raw: string) => {
 
 const formatInteger = (value: unknown) => (typeof value === 'number' ? formatNumber(value) : '');
 
-export function MasterProfileForm({ profile, name, phone, header }: MasterProfileFormProps) {
+export function MasterProfileForm({ profile, name, phone }: MasterProfileFormProps) {
   const t = useTranslations();
   const router = useRouter();
   const errorMessage = useErrorMessage();
@@ -68,7 +68,6 @@ export function MasterProfileForm({ profile, name, phone, header }: MasterProfil
 
   return (
     <Form form={form} onSubmit={submit} noValidate className="mt-5 flex flex-col gap-4">
-      {header}
       <FormSection title={t('profile.basics')} columns>
         <FormInput<MasterProfileValues, 'name'> name="name" label={t('profile.fullName')} maxLength={MASTER_NAME_MAX} autoComplete="name" />
         <FormInput<MasterProfileValues, 'experience'>
@@ -156,7 +155,7 @@ export function MasterProfileForm({ profile, name, phone, header }: MasterProfil
       </FormSection>
       <div className="flex flex-wrap justify-between gap-2">
         <LogoutButton className="text-sm text-fg-2" />
-        <Button type="submit" size="lg" disabled={pending} className="px-5">
+        <Button type="submit" size="lg" loading={pending} className="px-5">
           {t('common.save')}
         </Button>
       </div>

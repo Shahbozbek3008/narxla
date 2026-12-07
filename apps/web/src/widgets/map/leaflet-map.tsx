@@ -1,12 +1,11 @@
 'use client';
 
 import { APPROXIMATE_RADIUS_METERS } from '@e-master/api';
-import { useIsMobile } from '@e-master/ui';
+import { useDocumentTheme, useIsMobile } from '@e-master/ui';
 import L from 'leaflet';
 import { useTranslations } from 'next-intl';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { Circle, MapContainer, Marker, TileLayer, useMap, useMapEvents, ZoomControl } from 'react-leaflet';
-import { useDocumentTheme } from '@/shared/use-document-theme';
 import type { MapMarker, MapViewProps } from './types';
 
 const TASHKENT: [number, number] = [41.31, 69.27];
@@ -17,7 +16,7 @@ const HINT_MS = 1400;
 const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
 
 const pillHtml = (label: string, active: boolean) =>
-  `<div style="position:absolute;transform:translate(-50%,-50%);height:26px;padding:0 10px;border-radius:999px;display:flex;align-items:center;white-space:nowrap;font:600 12px/1 var(--font-inter),Inter,system-ui,sans-serif;background:${active ? 'var(--accent)' : 'var(--s1)'};color:${active ? 'var(--on-accent)' : 'var(--fg)'};border:1px solid ${active ? 'var(--accent)' : 'var(--line-2)'};box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer">${escapeHtml(label)}</div>`;
+  `<div style="position:absolute;transform:translate(-50%,-50%);height:26px;padding:0 10px;border-radius:999px;display:flex;align-items:center;white-space:nowrap;font:600 12px/1 var(--font-inter),Inter,system-ui,sans-serif;background:${active ? 'var(--accent)' : 'var(--s1)'};color:${active ? 'var(--on-accent)' : 'var(--fg)'};border:1px solid ${active ? 'var(--accent)' : 'var(--line-2)'};box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer;${active ? 'scale:1.1;animation:pill-pop .32s cubic-bezier(.16,1,.3,1)' : ''}">${escapeHtml(label)}</div>`;
 
 const DOT_HTML =
   '<div style="position:absolute;transform:translate(-50%,-50%);width:20px;height:20px;border-radius:999px;background:var(--accent);border:3px solid #fff;box-shadow:0 2px 10px rgba(0,0,0,.45)"></div>';
@@ -60,6 +59,17 @@ function Viewport({ markers, fitKey, zoom }: Pick<MapViewProps, 'markers' | 'fit
   return null;
 }
 
+function ActiveFollower({ markers }: { markers: MapMarker[] }) {
+  const map = useMap();
+  const active = markers.find((marker) => marker.active);
+
+  useEffect(() => {
+    if (active) map.panInside(L.latLng(active.point.lat, active.point.lng), { padding: [64, 64] });
+  }, [map, active]);
+
+  return null;
+}
+
 function Picker({ onPick }: { onPick: NonNullable<MapViewProps['onPick']> }) {
   useMapEvents({ click: (event) => onPick({ lat: event.latlng.lat, lng: event.latlng.lng }) });
   return null;
@@ -96,7 +106,7 @@ function TwoFingerHint() {
   );
 }
 
-export default function LeafletMap({ markers, fitKey, zoom, pickable, onMarkerClick, onPick }: MapViewProps) {
+export default function LeafletMap({ markers, fitKey, zoom, pickable, followActive, onMarkerClick, onMarkerHover, onPick }: MapViewProps) {
   const mobile = useIsMobile();
   const touch = useMemo(() => L.Browser.mobile, []);
 
@@ -112,6 +122,7 @@ export default function LeafletMap({ markers, fitKey, zoom, pickable, onMarkerCl
       <ZoomControl position="topright" />
       <ThemedTiles />
       <Viewport markers={markers} fitKey={fitKey} zoom={zoom} />
+      {followActive && <ActiveFollower markers={markers} />}
       {pickable && onPick && <Picker onPick={onPick} />}
       {touch && <TwoFingerHint />}
       {markers.map((marker) => (
@@ -130,6 +141,7 @@ export default function LeafletMap({ markers, fitKey, zoom, pickable, onMarkerCl
             zIndexOffset={marker.active ? 1000 : 0}
             eventHandlers={{
               click: () => onMarkerClick?.(marker.id),
+              mouseover: () => onMarkerHover?.(marker.id),
               dragend: (event) => {
                 const point = (event.target as L.Marker).getLatLng();
                 onPick?.({ lat: point.lat, lng: point.lng });

@@ -23,13 +23,17 @@ export function AuthDialog() {
   const [pending, startTransition] = useTransition();
   const form = useForm<AuthValues>({ defaultValues: { phone: '', code: '', role: 'USER' }, mode: 'onSubmit' });
   const [phone, code] = useWatch({ control: form.control, name: ['phone', 'code'] });
+  const [seenIntent, setSeenIntent] = useState(intent);
   const open = intent !== null;
 
+  if (intent !== seenIntent) {
+    setSeenIntent(intent);
+    if (intent) setStep('phone');
+  }
+
   useEffect(() => {
-    if (!open) return;
-    setStep('phone');
-    form.reset({ phone: '', code: '', role: intent?.role ?? 'USER' });
-  }, [open, intent, form]);
+    if (intent) form.reset({ phone: '', code: '', role: intent.role ?? 'USER' });
+  }, [intent, form]);
 
   useEffect(() => {
     if (resendIn <= 0) return;
@@ -84,7 +88,7 @@ export function AuthDialog() {
           type="submit"
           size="xl"
           block
-          disabled={pending}
+          loading={pending}
           aria-disabled={!ready}
           className={step === 'role' ? 'mt-3.5' : 'mt-3 aria-disabled:opacity-45'}
         >

@@ -136,7 +136,7 @@ export function JobForm({ phone, job }: JobFormProps) {
               {summary}
             </span>
           )}
-          <Button type="submit" variant="glow" size="lg" disabled={pending} className="h-12 w-full px-[22px] md:w-auto">
+          <Button type="submit" variant="glow" size="lg" loading={pending} className="h-12 w-full px-[22px] md:w-auto">
             {editing ? t('postJob.saveChanges') : t('postJob.submit')}
           </Button>
         </div>

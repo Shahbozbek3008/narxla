@@ -2,7 +2,7 @@ import { CATEGORY_ICONS, shortBudget, type JobSummary } from '@e-master/api';
 import { cn, PathIcon } from '@e-master/ui';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
-import { relativeTime } from '@/i18n/relative-time';
+import { relativeTime } from '@e-master/i18n';
 import { coverStyle } from '@/shared/media';
 import { ROUTES } from '@/shared/routes';
 import { useDistrictName } from '@/shared/use-district-names';
@@ -18,8 +18,9 @@ export function JobCard({ job, now, active = false, onHover }: JobCardProps) {
     <Link
       href={ROUTES.job(job.id)}
       onMouseEnter={onHover ? () => onHover(job.id) : undefined}
+      data-spotlight
       className={cn(
-        'grid grid-cols-[76px_minmax(0,1fr)] gap-3.5 rounded-xl border p-3 text-left text-fg transition-[border-color,background-color] duration-150 hover:text-fg',
+        'relative grid grid-cols-[76px_minmax(0,1fr)] gap-3.5 rounded-xl border p-3 text-left text-fg transition-[border-color,background-color,scale] duration-150 hover:text-fg active:scale-[.99]',
         active ? 'border-accent bg-accent-soft' : 'border-line bg-s1 hover:border-line-2',
       )}
     >

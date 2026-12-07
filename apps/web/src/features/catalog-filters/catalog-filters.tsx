@@ -4,10 +4,11 @@ import { ALL_CATEGORIES_ICON, ALL_DISTRICTS, CATEGORY_ICONS, type Category } fro
 import { cn, Form, FormInput, FormSelect, PathIcon } from '@e-master/ui';
 import { useTranslations } from 'next-intl';
 import { usePathname, useRouter } from 'next/navigation';
-import { useEffect, useTransition } from 'react';
+import { useEffect } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { filtersToSearch, type CatalogFilters as Filters } from '@/shared/filters';
 import { ICONS } from '@/shared/icons';
+import { useCatalogTransition } from './catalog-transition';
 import { ALL_CATEGORIES, useCategoryOptions, useDistrictOptions, useShortLabel, type CategoryValue } from './use-catalog-options';
 
 type FilterValues = { q: string; district: string; category: CategoryValue };
@@ -32,21 +33,28 @@ export function CatalogFilters({ filters, counts, searchable = false }: CatalogF
   const t = useTranslations('filters');
   const router = useRouter();
   const pathname = usePathname();
-  const [, startTransition] = useTransition();
+  const { start: startTransition } = useCatalogTransition();
   const form = useForm<FilterValues>({ values: toValues(filters) });
   const values = useWatch({ control: form.control });
   const categoryOptions = useCategoryOptions(counts);
   const districtOptions = useDistrictOptions();
   const shortLabel = useShortLabel();
-  const href = `${pathname}${filtersToSearch(toFilters({ ...toValues(filters), ...values }))}`;
-  const current = `${pathname}${filtersToSearch(filters)}`;
-
   useEffect(() => {
-    if (href === current) return;
-    const delay = values.q !== filters.q ? SEARCH_DELAY : 0;
-    const timer = window.setTimeout(() => startTransition(() => router.replace(href, { scroll: false })), delay);
-    return () => window.clearTimeout(timer);
-  }, [href, current, values.q, filters.q, router]);
+    let timer = 0;
+    const unsubscribe = form.subscribe({
+      formState: { values: true },
+      callback: ({ values: next, name }) => {
+        if (!name) return;
+        window.clearTimeout(timer);
+        const href = `${pathname}${filtersToSearch(toFilters(next))}`;
+        timer = window.setTimeout(() => startTransition(() => router.replace(href, { scroll: false })), name === 'q' ? SEARCH_DELAY : 0);
+      },
+    });
+    return () => {
+      unsubscribe();
+      window.clearTimeout(timer);
+    };
+  }, [form, pathname, router, startTransition]);
 
   const category = values.category ?? ALL_CATEGORIES;
 
@@ -65,11 +73,12 @@ export function CatalogFilters({ filters, counts, searchable = false }: CatalogF
           name="q"
           type="search"
           maxLength={80}
+          clearable
           placeholder={t('searchPlaceholder')}
           aria-label={t('search')}
           prefix={<PathIcon d={ICONS.search} size={16} className="text-fg-3" />}
           fieldClassName="col-span-full md:col-span-1"
-          className="h-[38px] rounded-[9px] bg-s1 pl-[34px] text-base focus:shadow-none md:h-[42px] md:rounded-[10px] md:pl-9 md:text-[15px] [&::-webkit-search-cancel-button]:hidden"
+          className="h-[38px] rounded-[9px] bg-s1 pl-[34px] text-base focus:shadow-none md:h-[42px] md:rounded-[10px] md:pl-9 md:text-[15px] pr-10 [&::-webkit-search-cancel-button]:hidden"
         />
       )}
       <FormSelect<FilterValues, 'district', string>

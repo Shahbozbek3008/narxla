@@ -1,10 +1,11 @@
 'use client';
 
 import { formatDuration, type Media } from '@e-master/api';
-import { cn, Lightbox, PathIcon } from '@e-master/ui';
+import { Lightbox, PathIcon } from '@e-master/ui';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import { ICONS } from '@/shared/icons';
+import { MediaCarousel } from '@/shared/media-carousel';
 import { coverStyle, toLightbox } from '@/shared/media';
 
 type MediaGalleryProps = { media: Media[]; className?: string };
@@ -15,8 +16,9 @@ export function MediaGallery({ media, className }: MediaGalleryProps) {
   const items = useMemo(() => toLightbox(media), [media]);
 
   return (
-    <>
-      <div className={cn('grid grid-cols-3 gap-2 md:grid-cols-[repeat(auto-fill,minmax(min(100%,160px),1fr))]', className)}>
+    <div className={className}>
+      <MediaCarousel media={media} onOpen={setIndex} className="md:hidden" />
+      <div className="hidden gap-2 md:grid md:grid-cols-[repeat(auto-fill,minmax(min(100%,160px),1fr))]">
         {media.map((item, position) => (
           <button
             key={item.id}
@@ -40,6 +42,6 @@ export function MediaGallery({ media, className }: MediaGalleryProps) {
         ))}
       </div>
       <Lightbox items={items} index={index} onIndexChange={setIndex} />
-    </>
+    </div>
   );
 }

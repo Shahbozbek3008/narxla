@@ -1,0 +1,40 @@
+[data-theme="dark"] {
+  --bg: #0B0D12; --bg-2: #0E1016; --s1: #12151C; --s2: #171B23; --s3: #1E232D;
+  --line: rgba(255,255,255,.07); --line-2: rgba(255,255,255,.12);
+  --fg: #EDEEF1; --fg-2: #A3A8B3; --fg-3: #737985;
+  --grid: rgba(255,255,255,.045); --nav: rgba(11,13,18,.72);
+  --ok: #6DBE94; --ok-soft: rgba(109,190,148,.12);
+  --bad: #E88676; --bad-soft: rgba(232,134,118,.12);
+  --warn: #F4A93B; --warn-soft: rgba(245,165,36,.14);
+  --accent: #F4A93B; --accent-h: #F8BA5E; --on-accent: #1A1206; --accent-text: #F5B04D;
+  --accent-soft: rgba(244,169,59,.12); --glow: rgba(244,169,59,.16);
+  --sheen: linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0) 45%);
+  --sh-1: inset 0 1px 0 rgba(255,255,255,.04),0 1px 2px rgba(0,0,0,.4);
+  --sh-2: inset 0 1px 0 rgba(255,255,255,.05),0 1px 2px rgba(0,0,0,.4),0 12px 32px -12px rgba(0,0,0,.6);
+  --sh-3: 0 0 0 1px rgba(255,255,255,.06),0 2px 4px rgba(0,0,0,.3),0 24px 64px -16px rgba(0,0,0,.6),0 64px 140px -32px rgba(0,0,0,.6);
+  --head: linear-gradient(180deg,#F7F8FA 25%,#A9AEB8 100%);
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --bg: #FAFAF8; --bg-2: #F3F3F0; --s1: #FFFFFF; --s2: #F7F7F5; --s3: #EEEEEB;
+  --line: rgba(11,13,18,.08); --line-2: rgba(11,13,18,.13);
+  --fg: #0B0D12; --fg-2: #525866; --fg-3: #7D828C;
+  --grid: rgba(11,13,18,.05); --nav: rgba(250,250,248,.78);
+  --ok: #2C8459; --ok-soft: rgba(44,132,89,.1);
+  --bad: #BF4A3A; --bad-soft: rgba(191,74,58,.09);
+  --warn: #D98B1C; --warn-soft: rgba(245,165,36,.14);
+  --accent: #F2A13A; --accent-h: #F5B25C; --on-accent: #1A1206; --accent-text: #A15D07;
+  --accent-soft: rgba(242,161,58,.14); --glow: rgba(242,161,58,.22);
+  --sheen: linear-gradient(180deg,#FFFFFF,rgba(255,255,255,0) 45%);
+  --sh-1: 0 1px 2px rgba(11,13,18,.05);
+  --sh-2: 0 1px 2px rgba(11,13,18,.04),0 8px 24px -10px rgba(11,13,18,.14);
+  --sh-3: 0 0 0 1px rgba(11,13,18,.06),0 2px 4px rgba(11,13,18,.04),0 24px 64px -16px rgba(11,13,18,.16);
+  --head: linear-gradient(180deg,#0B0D12 30%,#4A4F5A 100%);
+  color-scheme: light;
+}
+
+:root {
+  --ease-out: cubic-bezier(.16,1,.3,1);
+  --ease-sheet: cubic-bezier(.32,.72,0,1);
+}

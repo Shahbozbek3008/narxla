@@ -1,0 +1,143 @@
+'use client';
+
+import { APPROXIMATE_RADIUS_METERS } from '@e-master/api';
+import { useIsMobile } from '@e-master/ui';
+import L from 'leaflet';
+import { useTranslations } from 'next-intl';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { Circle, MapContainer, Marker, TileLayer, useMap, useMapEvents, ZoomControl } from 'react-leaflet';
+import { useDocumentTheme } from '@/shared/use-document-theme';
+import type { MapMarker, MapViewProps } from './types';
+
+const TASHKENT: [number, number] = [41.31, 69.27];
+const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/';
+const AMBER = '#F4A93B';
+const HINT_MS = 1400;
+
+const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
+
+const pillHtml = (label: string, active: boolean) =>
+  `<div style="position:absolute;transform:translate(-50%,-50%);height:26px;padding:0 10px;border-radius:999px;display:flex;align-items:center;white-space:nowrap;font:600 12px/1 var(--font-inter),Inter,system-ui,sans-serif;background:${active ? 'var(--accent)' : 'var(--s1)'};color:${active ? 'var(--on-accent)' : 'var(--fg)'};border:1px solid ${active ? 'var(--accent)' : 'var(--line-2)'};box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer">${escapeHtml(label)}</div>`;
+
+const DOT_HTML =
+  '<div style="position:absolute;transform:translate(-50%,-50%);width:20px;height:20px;border-radius:999px;background:var(--accent);border:3px solid #fff;box-shadow:0 2px 10px rgba(0,0,0,.45)"></div>';
+
+const iconFor = (marker: MapMarker) =>
+  L.divIcon({ className: '', iconSize: [0, 0], html: marker.label ? pillHtml(marker.label, !!marker.active) : DOT_HTML });
+
+function ThemedTiles() {
+  const theme = useDocumentTheme();
+  if (theme === 'dark') {
+    return (
+      <>
+        <TileLayer key="dark-base" url={`${ESRI}Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}`} attribution="Tiles © Esri" maxZoom={16} />
+        <TileLayer key="dark-ref" url={`${ESRI}Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}`} maxZoom={16} />
+      </>
+    );
+  }
+  return <TileLayer key="light" url={`${ESRI}World_Street_Map/MapServer/tile/{z}/{y}/{x}`} attribution="Tiles © Esri" maxZoom={19} />;
+}
+
+function Viewport({ markers, fitKey, zoom }: Pick<MapViewProps, 'markers' | 'fitKey' | 'zoom'>) {
+  const map = useMap();
+  const fitted = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (fitted.current === fitKey) return;
+    fitted.current = fitKey;
+    const points = markers.map((marker) => L.latLng(marker.point.lat, marker.point.lng));
+    if (points.length > 1) map.fitBounds(L.latLngBounds(points), { padding: [48, 48], maxZoom: 13 });
+    else if (points[0]) map.setView(points[0], zoom ?? 14);
+  }, [map, markers, fitKey, zoom]);
+
+  useEffect(() => {
+    const container = map.getContainer();
+    const observer = new ResizeObserver(() => map.invalidateSize());
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [map]);
+
+  return null;
+}
+
+function Picker({ onPick }: { onPick: NonNullable<MapViewProps['onPick']> }) {
+  useMapEvents({ click: (event) => onPick({ lat: event.latlng.lat, lng: event.latlng.lng }) });
+  return null;
+}
+
+function TwoFingerHint() {
+  const t = useTranslations('map');
+  const map = useMap();
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const container = map.getContainer();
+    let timer = 0;
+    const onTouch = (event: TouchEvent) => {
+      if (event.touches.length !== 1) return setVisible(false);
+      setVisible(true);
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => setVisible(false), HINT_MS);
+    };
+    container.addEventListener('touchmove', onTouch, { passive: true });
+    return () => {
+      container.removeEventListener('touchmove', onTouch);
+      window.clearTimeout(timer);
+    };
+  }, [map]);
+
+  return (
+    <div
+      aria-hidden
+      className={`pointer-events-none absolute inset-0 z-[600] grid place-items-center bg-black/45 px-6 text-center text-sm font-medium text-white transition-opacity duration-200 ${visible ? 'opacity-100' : 'opacity-0'}`}
+    >
+      {t('twoFingers')}
+    </div>
+  );
+}
+
+export default function LeafletMap({ markers, fitKey, zoom, pickable, onMarkerClick, onPick }: MapViewProps) {
+  const mobile = useIsMobile();
+  const touch = useMemo(() => L.Browser.mobile, []);
+
+  return (
+    <MapContainer
+      center={TASHKENT}
+      zoom={11}
+      zoomControl={false}
+      scrollWheelZoom={!mobile}
+      dragging={!touch}
+      className={`absolute inset-0 z-0 ${pickable ? 'cursor-crosshair' : ''}`}
+    >
+      <ZoomControl position="topright" />
+      <ThemedTiles />
+      <Viewport markers={markers} fitKey={fitKey} zoom={zoom} />
+      {pickable && onPick && <Picker onPick={onPick} />}
+      {touch && <TwoFingerHint />}
+      {markers.map((marker) => (
+        <Fragment key={marker.id}>
+          {marker.approximate && (
+            <Circle
+              center={[marker.point.lat, marker.point.lng]}
+              radius={APPROXIMATE_RADIUS_METERS}
+              pathOptions={{ color: AMBER, weight: 1, fillColor: AMBER, fillOpacity: marker.active ? 0.25 : 0.12 }}
+            />
+          )}
+          <Marker
+            position={[marker.point.lat, marker.point.lng]}
+            icon={iconFor(marker)}
+            draggable={marker.draggable}
+            zIndexOffset={marker.active ? 1000 : 0}
+            eventHandlers={{
+              click: () => onMarkerClick?.(marker.id),
+              dragend: (event) => {
+                const point = (event.target as L.Marker).getLatLng();
+                onPick?.({ lat: point.lat, lng: point.lng });
+              },
+            }}
+          />
+        </Fragment>
+      ))}
+    </MapContainer>
+  );
+}

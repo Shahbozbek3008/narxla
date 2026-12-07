@@ -1,0 +1,84 @@
+'use client';
+
+import { shortBudget, type JobSummary } from '@e-master/api';
+import { cn, EmptyState, PathIcon } from '@e-master/ui';
+import { useTranslations } from 'next-intl';
+import { useRouter } from 'next/navigation';
+import { useMemo, useState } from 'react';
+import { JobCard } from '@/entities/job/job-card';
+import { useAuth } from '@/features/auth';
+import { ICONS } from '@/shared/icons';
+import { ROUTES } from '@/shared/routes';
+import { useDistrictName } from '@/shared/use-district-names';
+import { MapNotice } from '@/widgets/map/map-notice';
+import { MapView, type MapMarker } from '@/widgets/map/map-view';
+
+type View = 'list' | 'map';
+
+type JobsExplorerProps = { jobs: JobSummary[]; now: number; district: string };
+
+export function JobsExplorer({ jobs, now, district }: JobsExplorerProps) {
+  const t = useTranslations();
+  const districtName = useDistrictName();
+  const router = useRouter();
+  const { viewer, openAuth } = useAuth();
+  const [view, setView] = useState<View>('list');
+  const [selected, setSelected] = useState<string | null>(null);
+
+  const markers = useMemo<MapMarker[]>(
+    () =>
+      jobs.map((job) => ({
+        id: job.id,
+        point: job.location,
+        label: shortBudget(job.budget) ?? t('common.negotiable'),
+        approximate: job.approximate,
+        active: job.id === selected,
+      })),
+    [jobs, selected, t],
+  );
+
+  const fitKey = `${jobs.map((job) => job.id).join(',')}:${!!viewer}`;
+
+  const toggle = () => {
+    setView((current) => (current === 'list' ? 'map' : 'list'));
+    window.scrollTo({ top: 0 });
+  };
+
+  return (
+    <>
+      <div className="mt-4 grid items-start gap-4 md:grid-cols-[360px_minmax(0,1fr)] xl:grid-cols-[440px_minmax(0,1fr)]">
+        <div className={cn('min-w-0 flex-col gap-2 md:flex', view === 'list' ? 'flex' : 'hidden')}>
+          <div className="text-[13px] text-fg-3">{t('jobs.count', { count: jobs.length, district: districtName(district) })}</div>
+          {jobs.map((job) => (
+            <JobCard key={job.id} job={job} now={now} active={job.id === selected} onHover={setSelected} />
+          ))}
+          {jobs.length === 0 && <EmptyState className="py-10">{t('jobs.empty')}</EmptyState>}
+        </div>
+        <div
+          className={cn(
+            'relative isolate h-[calc(100dvh-300px)] min-h-[320px] overflow-hidden rounded-xl border border-line bg-s2 md:sticky md:top-[84px] md:block md:h-[calc(100vh-220px)]',
+            view === 'map' ? 'block' : 'hidden',
+          )}
+        >
+          <MapView markers={markers} fitKey={fitKey} onMarkerClick={(id) => router.push(ROUTES.job(id))} />
+          {!viewer && (
+            <MapNotice placement="top">
+              {t('jobs.approximateNote')}
+              <button type="button" onClick={() => openAuth()} className="text-xs font-semibold text-accent-text">
+                {t('jobs.approximateCta')}
+              </button>
+            </MapNotice>
+          )}
+        </div>
+      </div>
+      <button
+        type="button"
+        onClick={toggle}
+        className="fixed bottom-[calc(74px+env(safe-area-inset-bottom))] left-1/2 z-[58] flex h-11 -translate-x-1/2 items-center gap-2 rounded-full bg-fg px-[18px] text-sm font-semibold text-bg shadow-[0_10px_28px_rgba(0,0,0,.45)] active:scale-[.96] md:hidden"
+      >
+        <PathIcon d={view === 'list' ? ICONS.map : ICONS.list} size={16} strokeWidth={1.75} />
+        {view === 'list' ? t('jobs.showMap') : t('jobs.showList')}
+      </button>
+    </>
+  );
+}

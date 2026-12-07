@@ -1,0 +1,58 @@
+@import 'tailwindcss';
+@import '@e-master/ui/theme.css';
+@import 'leaflet/dist/leaflet.css';
+
+@source '../../../../packages/ui/src';
+
+@utility page-x {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 1200px;
+  padding-inline: clamp(16px, 3vw, 24px);
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 72px;
+  background: var(--bg);
+}
+
+body {
+  min-height: 100dvh;
+  overflow-x: clip;
+}
+
+.leaflet-container {
+  font: inherit;
+  background: var(--s2);
+}
+
+.leaflet-control-zoom.leaflet-bar {
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: var(--sh-2);
+}
+
+.leaflet-control-zoom.leaflet-bar a {
+  width: 32px;
+  height: 32px;
+  line-height: 30px;
+  background: var(--s1);
+  color: var(--fg);
+  border-bottom-color: var(--line);
+}
+
+.leaflet-control-zoom.leaflet-bar a:hover {
+  background: var(--s3);
+}
+
+.leaflet-control-attribution {
+  background: var(--nav) !important;
+  color: var(--fg-3) !important;
+  font-size: 10px;
+}
+
+.leaflet-control-attribution a {
+  color: var(--fg-2) !important;
+}

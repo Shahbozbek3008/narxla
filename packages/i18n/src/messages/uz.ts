@@ -203,7 +203,13 @@ export const uz = {
   },
   home: {
     badge: 'Toshkent · foydalanish bepul',
-    title: 'Ishonchli usta va ish — bir joyda',
+    title: 'Ishonchli usta va ish',
+    titleAccent: 'bir joyda',
+    heroToasts: {
+      posted: { title: 'E’lon joylandi', text: 'Ustalar allaqachon ko‘rmoqda' },
+      call: { title: 'Usta qo‘ng‘iroq qildi', text: '{name} · hozirgina' },
+      agreed: { title: 'Kelishildi', text: 'Usta ertaga soat 10:00 da keladi' },
+    },
     lead: 'Uy egalari ish e’lon qiladi, ustalar profil ochadi. Ko‘rish uchun ro‘yxatdan o‘tish shart emas.',
     modeOwner: 'Usta qidiryapman',
     modeMaster: 'Ish qidiryapman',

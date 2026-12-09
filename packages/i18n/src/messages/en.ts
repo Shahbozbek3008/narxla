@@ -205,7 +205,13 @@ export const en: Messages = {
   },
   home: {
     badge: 'Tashkent · free to use',
-    title: 'Trusted craftsmen and jobs — in one place',
+    title: 'Trusted craftsmen and jobs',
+    titleAccent: 'in one place',
+    heroToasts: {
+      posted: { title: 'Job posted', text: 'Craftsmen are already looking' },
+      call: { title: 'A craftsman called', text: '{name} · just now' },
+      agreed: { title: 'It’s a deal', text: 'Arrives tomorrow at 10:00' },
+    },
     lead: 'Home owners post jobs, craftsmen create profiles. No sign-up needed to browse.',
     modeOwner: 'I need a craftsman',
     modeMaster: 'I am looking for work',

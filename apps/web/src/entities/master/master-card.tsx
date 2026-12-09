@@ -20,6 +20,8 @@ type MasterCardProps = {
   compact?: boolean;
   /** Primary action rendered in the top-right corner (e.g. the call button from features). */
   action?: ReactNode;
+  /** Optional extra row under the price list (e.g. a strip of work photos in the hero scene). */
+  footer?: ReactNode;
 };
 
 /**
@@ -31,6 +33,7 @@ export function MasterCard({
   master,
   compact = false,
   action,
+  footer,
 }: MasterCardProps) {
   const t = useTranslations();
   const districtNames = useDistrictNames();
@@ -194,6 +197,7 @@ export function MasterCard({
             ))
           )}
         </ul>
+        {footer}
       </article>
     </MagicCard>
   );

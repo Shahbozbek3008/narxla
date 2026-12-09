@@ -1,6 +1,6 @@
 import { CITY_COOKIE, resolveCity } from '@e-master/api';
 import { LOCALES } from '@e-master/i18n';
-import { Preloader, resolveTheme, THEME_COOKIE } from '@e-master/ui';
+import { Preloader, PRELOADER_COOKIE, resolveTheme, THEME_COOKIE } from '@e-master/ui';
 import type { Metadata, Viewport } from 'next';
 import { NextIntlClientProvider } from 'next-intl';
 import { hasLocale } from 'next-intl';
@@ -55,7 +55,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps) {
   return (
     <html lang={locale} data-theme={theme} className={`${geist.variable} ${inter.variable} ${geistMono.variable}`} suppressHydrationWarning>
       <body className="bg-bg pb-[72px] font-sans text-fg antialiased md:pb-0">
-        <Preloader label={t('label')} />
+        {!store.has(PRELOADER_COOKIE) && <Preloader label={t('label')} />}
         <NextIntlClientProvider>
           <Providers viewer={viewer}>
             <SiteHeader city={resolveCity(store.get(CITY_COOKIE)?.value)} />

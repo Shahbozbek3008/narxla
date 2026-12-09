@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { PRELOADER_SEEN_KEY } from "../lib/preloader";
+import { PRELOADER_COOKIE } from "../lib/preloader";
 
 const MIN_VISIBLE_MS = 1500; // from navigation start: long enough for the tools to gather on fast loads
 const MAX_WAIT_MS = 8000; // never hold the user longer than this
@@ -84,9 +84,7 @@ export function PreloaderController() {
     };
 
     const markSeen = () => {
-      try {
-        sessionStorage.setItem(PRELOADER_SEEN_KEY, "1");
-      } catch {}
+      document.cookie = `${PRELOADER_COOKIE}=1; Path=/; SameSite=Lax`;
     };
 
     const done = () => {

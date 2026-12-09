@@ -8,12 +8,10 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import type { CSSProperties } from "react";
-import { PRELOADER_SEEN_KEY } from "../lib/preloader";
 import { PreloaderController } from "./preloader-controller";
 
 type PreloaderProps = {
   label: string;
-  oncePerSession?: boolean;
   brand?: string;
 };
 
@@ -23,21 +21,19 @@ const RING =
 const TOOLS: LucideIcon[] = [Wrench, Zap, Droplets, PaintRoller, Hammer, Ruler];
 const SPARKS = 10;
 
-function bootScript(oncePerSession: boolean) {
-  return `(function(){var d=document.documentElement;try{if(${oncePerSession}&&sessionStorage.getItem('${PRELOADER_SEEN_KEY}')){d.dataset.preloader='skip';return}}catch(e){}d.dataset.preloader='active'})()`;
-}
+// Marks the overlay active before first paint; without JS it stays hidden.
+const BOOT_SCRIPT = "document.documentElement.dataset.preloader='active'";
 
 const v = (vars: Record<string, string | number>) => vars as CSSProperties;
 
 export function Preloader({
   label,
-  oncePerSession = true,
   brand = "e-master",
 }: PreloaderProps) {
   return (
     <>
       <script
-        dangerouslySetInnerHTML={{ __html: bootScript(oncePerSession) }}
+        dangerouslySetInnerHTML={{ __html: BOOT_SCRIPT }}
       />
       <div
         id="em-preloader"

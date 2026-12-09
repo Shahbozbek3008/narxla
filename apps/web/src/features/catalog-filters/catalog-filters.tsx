@@ -78,7 +78,7 @@ export function CatalogFilters({ filters, counts, searchable = false }: CatalogF
           aria-label={t('search')}
           prefix={<PathIcon d={ICONS.search} size={16} className="text-fg-3" />}
           fieldClassName="col-span-full md:col-span-1"
-          className="h-[38px] rounded-[9px] bg-s1 pl-[34px] text-base focus:shadow-none md:h-[42px] md:rounded-[10px] md:pl-9 md:text-[15px] pr-10 [&::-webkit-search-cancel-button]:hidden"
+          className="h-[38px] rounded-[9px] bg-s1 pl-[34px] text-sm focus:shadow-none md:h-[42px] md:rounded-[10px] md:pl-9 md:text-[15px] pr-10 [&::-webkit-search-cancel-button]:hidden"
         />
       )}
       <FormSelect<FilterValues, 'district', string>

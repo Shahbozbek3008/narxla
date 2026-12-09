@@ -50,7 +50,7 @@ export function CityPicker({ initialCity, className }: { initialCity: City; clas
       >
         <PathIcon d={ICONS.pin} size={15} className="shrink-0 text-fg-3 transition-colors group-hover:text-accent-text" />
         <span className="truncate">{current}</span>
-        <ChevronDown size={14} className="hidden shrink-0 text-fg-3 sm:block" />
+        <ChevronDown size={14} className="shrink-0 text-fg-3" />
       </button>
       <ResponsiveDialog open={open} onOpenChange={toggle} title={t('cityPicker.title')} className="md:max-w-[640px] md:p-7">
         <Form form={form} onSubmit={() => cities[0] && choose(cities[0])} role="search" className="mt-4">

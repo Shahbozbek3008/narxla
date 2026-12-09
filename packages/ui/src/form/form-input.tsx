@@ -112,7 +112,7 @@ export function FormInput<T extends FieldValues, N extends FieldPath<T>>({
       {prefix || suffix || clearable ? (
         <span className="relative block">
           {prefix && (
-            <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[15px] text-fg-2">
+            <span data-input-affix className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-sm text-fg-2 md:text-[15px]">
               {prefix}
             </span>
           )}

@@ -251,9 +251,16 @@ html[data-magicui-theme-vt='active']::view-transition-new(root) {
     background: var(--bg);
     color: var(--fg);
     font-family: var(--font-sans);
-    font-size: 15px;
-    line-height: 24px;
+    font-size: 14px;
+    line-height: 22px;
     font-feature-settings: 'cv11';
+  }
+
+  @media (min-width: 820px) {
+    body {
+      font-size: 15px;
+      line-height: 24px;
+    }
   }
 
   button,
@@ -295,5 +302,17 @@ html[data-magicui-theme-vt='active']::view-transition-new(root) {
   *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* iOS Safari zooms the page when a focused field's font-size is below 16px.
+   `-webkit-touch-callout` is only supported there, so only iOS keeps 16px fields;
+   everywhere else inputs follow the compact mobile scale. Unlayered on purpose: beats utilities. */
+@supports (-webkit-touch-callout: none) {
+  input:not([type='checkbox'], [type='radio'], [type='range']),
+  textarea,
+  select,
+  [data-input-affix] {
+    font-size: 16px;
   }
 }

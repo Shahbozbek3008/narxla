@@ -28,7 +28,7 @@ export function MasterCallButton({
   const classes = cn(
     buttonVariants({ variant: "glow" }),
     "relative z-10 rounded-full p-0 hover:scale-[1.04] focus-visible:outline-offset-3",
-    size === "md" ? "size-11" : "size-10",
+    size === "md" ? "size-10 md:size-11" : "size-10",
     className,
   );
   const icon = (

@@ -2,7 +2,7 @@ import type { ComponentProps, ReactNode } from 'react';
 import { cn } from '../lib/cn';
 
 const FIELD =
-  'w-full rounded-lg border border-line-2 bg-bg px-3 text-base text-fg outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-fg-3 focus:border-fg-3 focus:shadow-[0_0_0_3px_var(--accent-soft)] aria-invalid:border-bad aria-invalid:shadow-[0_0_0_3px_var(--bad-soft)] disabled:opacity-50 read-only:border-line read-only:bg-s2 read-only:text-fg-2 md:text-[15px]';
+  'w-full rounded-lg border border-line-2 bg-bg px-3 text-sm text-fg outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-fg-3 focus:border-fg-3 focus:shadow-[0_0_0_3px_var(--accent-soft)] aria-invalid:border-bad aria-invalid:shadow-[0_0_0_3px_var(--bad-soft)] disabled:opacity-50 read-only:border-line read-only:bg-s2 read-only:text-fg-2 md:text-[15px]';
 
 export function Input({ className, ...props }: ComponentProps<'input'>) {
   return <input data-slot="input" className={cn(FIELD, 'h-11', className)} {...props} />;

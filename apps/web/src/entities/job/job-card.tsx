@@ -26,7 +26,7 @@ export function JobCard({ job, now, active = false, onHover }: JobCardProps) {
       <Link
         href={ROUTES.job(job.id)}
         onMouseEnter={onHover ? () => onHover(job.id) : undefined}
-        className="relative grid grid-cols-[76px_minmax(0,1fr)] gap-3.5 rounded-[inherit] p-3 text-left text-fg hover:text-fg"
+        className="relative grid grid-cols-[68px_minmax(0,1fr)] gap-3 rounded-[inherit] p-3 text-left text-fg hover:text-fg md:grid-cols-[76px_minmax(0,1fr)] md:gap-3.5"
       >
         <span
           style={coverStyle(job.cover)}
@@ -40,12 +40,12 @@ export function JobCard({ job, now, active = false, onHover }: JobCardProps) {
           )}
         </span>
         <span className="flex min-w-0 flex-col gap-[3px]">
-          <span className="flex justify-between gap-2 text-xs">
+          <span className="flex justify-between gap-2 text-[11px] md:text-xs">
             <span className="font-medium text-accent-text">{t(`categories.${job.category}`)}</span>
             <span className="whitespace-nowrap text-fg-3">{t(posted.key, { count: posted.count })}</span>
           </span>
-          <span className="text-[15px] leading-[21px] font-semibold">{job.title}</span>
-          <span className="flex flex-wrap gap-1.5 text-[13px] text-fg-2">
+          <span className="text-sm leading-5 font-semibold md:text-[15px] md:leading-[21px]">{job.title}</span>
+          <span className="flex flex-wrap gap-x-1.5 text-xs text-fg-2 md:text-[13px]">
             <span>{districtName(job.district)}</span>
             {job.area && (
               <>

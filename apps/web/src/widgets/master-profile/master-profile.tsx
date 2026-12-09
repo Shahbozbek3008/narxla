@@ -1,6 +1,7 @@
 import { avatarColor, initialsOf, type MasterDetail } from '@e-master/api';
 import { Avatar, Badge, BlockTitle, BlurFade, MonoLabel } from '@e-master/ui';
 import { useTranslations } from 'next-intl';
+import { MasterRating } from '@/entities/master/master-rating';
 import { BackLink } from '@/shared/back-link';
 import { Price, usePriceLabels } from '@/shared/price';
 import { ROUTES } from '@/shared/routes';
@@ -34,6 +35,7 @@ export function MasterProfile({ master }: { master: MasterDetail }) {
               <div className="mt-1 text-fg-2">
                 {t(`categories.${master.category}`)} · {t('common.experience', { years: master.experience })}
               </div>
+              {master.rating !== undefined && <MasterRating rating={master.rating} size="lg" className="mt-2" />}
             </div>
           </div>
           <section>

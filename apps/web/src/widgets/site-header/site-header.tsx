@@ -24,9 +24,10 @@ export function SiteHeader({ city }: { city: City }) {
       <div className="page-x flex h-[52px] items-center gap-2 md:h-[60px] md:gap-7">
         <div className="flex min-w-0 items-center gap-0.5 md:gap-3">
           <Link href={ROUTES.home} aria-label={t('home')} className="shrink-0">
-            <Logo className="max-[379px]:[&>span:last-child]:hidden" />
+            <Logo />
           </Link>
-          <CityPicker initialCity={city} />
+          {/* On mobile the picker lives above the page content (see layout) — the bar is too tight. */}
+          <CityPicker initialCity={city} className="max-md:hidden" />
         </div>
         <nav aria-label={t('main')} className="hidden self-stretch md:flex">
           {tabs.map((tab) => {

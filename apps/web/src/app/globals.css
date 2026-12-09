@@ -57,8 +57,10 @@ body {
   color: var(--fg-2) !important;
 }
 
+/* Mobile: the city strip above the header shifts it while scrolled to the top,
+   so pin the bar to the viewport edge; desktop keeps it under the header. */
 html .bprogress .bar {
-  top: 51px;
+  top: 0;
   box-shadow: 0 0 10px var(--accent), 0 0 4px var(--glow);
 }
 

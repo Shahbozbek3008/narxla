@@ -9,6 +9,7 @@ import { Geist, Geist_Mono, Inter } from 'next/font/google';
 import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
+import { CityPicker } from '@/features/city-picker/city-picker';
 import { routing } from '@/i18n/routing';
 import { getViewer } from '@/server/api';
 import { MobileTabBar } from '@/widgets/mobile-tab-bar/mobile-tab-bar';
@@ -51,6 +52,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps) {
   setRequestLocale(locale);
   const [store, viewer, t] = await Promise.all([cookies(), getViewer(), getTranslations('ui.preloader')]);
   const theme = resolveTheme(store.get(THEME_COOKIE)?.value);
+  const city = resolveCity(store.get(CITY_COOKIE)?.value);
 
   return (
     <html lang={locale} data-theme={theme} className={`${geist.variable} ${inter.variable} ${geistMono.variable}`} suppressHydrationWarning>
@@ -58,7 +60,14 @@ export default async function LocaleLayout({ children, params }: LayoutProps) {
         {!store.has(PRELOADER_COOKIE) && <Preloader label={t('label')} />}
         <NextIntlClientProvider>
           <Providers viewer={viewer}>
-            <SiteHeader city={resolveCity(store.get(CITY_COOKIE)?.value)} />
+            {/* Mobile-only location strip above the header: the bar itself is too tight.
+                Not sticky — it scrolls away and the header sticks to the top. */}
+            <div className="border-b border-line bg-bg-2 md:hidden">
+              <div className="page-x flex h-9 items-center">
+                <CityPicker initialCity={city} className="-ml-1.5 h-[30px] max-w-full text-[13px]" />
+              </div>
+            </div>
+            <SiteHeader city={city} />
             <main className="page-x pt-[clamp(20px,3vw,32px)] pb-12">{children}</main>
             <SiteFooter />
             <MobileTabBar />

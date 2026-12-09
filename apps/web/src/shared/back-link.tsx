@@ -1,6 +1,6 @@
 import { PathIcon } from '@e-master/ui';
-import Link from 'next/link';
 import { ICONS } from './icons';
+import { Link } from '@/i18n/navigation';
 
 export function BackLink({ href, children }: { href: string; children: string }) {
   return (

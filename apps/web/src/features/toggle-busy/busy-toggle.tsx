@@ -2,9 +2,9 @@
 
 import { cn, FormSwitch, notify } from '@e-master/ui';
 import { useTranslations } from 'next-intl';
-import { useRouter } from 'next/navigation';
 import { useId, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
+import { useRouter } from '@/i18n/navigation';
 import { setBusyAction } from '@/server/actions/profile';
 import { useErrorMessage } from '@/shared/use-error-message';
 

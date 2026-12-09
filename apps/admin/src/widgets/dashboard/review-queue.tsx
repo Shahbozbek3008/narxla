@@ -1,6 +1,6 @@
 import type { QueueItem } from '@e-master/api';
 import { relativeTime } from '@e-master/i18n';
-import { Button, COLLAPSE_EXIT, MonoTag, Reveal, Skeleton } from '@e-master/ui';
+import { blurFadeItem, Button, COLLAPSE_EXIT, MonoTag, Skeleton } from '@e-master/ui';
 import { AnimatePresence } from 'motion/react';
 import * as m from 'motion/react-m';
 import { useTranslations } from 'use-intl';
@@ -42,12 +42,13 @@ export function ReviewQueue() {
             <Skeleton className="h-10" />
           </div>
         ) : queue && queue.length > 0 ? (
-          <Reveal as="ul" stagger className="m-0 list-none p-0">
-            <AnimatePresence initial={false}>
-              {queue.map((item) => {
+          <ul className="m-0 list-none p-0">
+            <AnimatePresence>
+              {queue.map((item, index) => {
                 const text = describe(item);
                 return (
                   <m.li
+                    {...blurFadeItem(index)}
                     key={`${item.kind}:${item.id}`}
                     layout="position"
                     exit={COLLAPSE_EXIT}
@@ -71,7 +72,7 @@ export function ReviewQueue() {
                 );
               })}
             </AnimatePresence>
-          </Reveal>
+          </ul>
         ) : (
           <div className="p-7 text-center text-fg-3">{t('dashboard.queueEmpty')}</div>
         )}

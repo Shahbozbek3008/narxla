@@ -5,6 +5,7 @@ import { revalidatePath } from 'next/cache';
 import { getApi } from '../api';
 import { ROUTES } from '@/shared/routes';
 import { attempt } from '../result';
+import { revalidateRoute } from '../revalidate';
 
 export async function saveProfileAction(input: MasterProfileInput) {
   return attempt<MyMasterProfile>(async () => {
@@ -17,7 +18,7 @@ export async function saveProfileAction(input: MasterProfileInput) {
 export async function setBusyAction(busy: boolean) {
   return attempt<MyMasterProfile>(async () => {
     const profile = await (await getApi()).profile.setBusy(busy);
-    revalidatePath(ROUTES.masters);
+    revalidateRoute(ROUTES.masters);
     return profile;
   });
 }

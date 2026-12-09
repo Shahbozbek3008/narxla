@@ -1,14 +1,14 @@
 'use server';
 
 import type { JobInput, MyJob } from '@e-master/api';
-import { revalidatePath } from 'next/cache';
 import { getApi } from '../api';
 import { ROUTES } from '@/shared/routes';
 import { attempt } from '../result';
+import { revalidateRoute } from '../revalidate';
 
 const refresh = () => {
-  revalidatePath(ROUTES.profile);
-  revalidatePath(ROUTES.jobs);
+  revalidateRoute(ROUTES.profile);
+  revalidateRoute(ROUTES.jobs);
 };
 
 export async function createJobAction(input: JobInput) {
@@ -23,7 +23,7 @@ export async function updateJobAction(id: string, input: JobInput) {
   return attempt<MyJob>(async () => {
     const job = await (await getApi()).jobs.update(id, input);
     refresh();
-    revalidatePath(ROUTES.job(id));
+    revalidateRoute(ROUTES.job(id));
     return job;
   });
 }

@@ -2,8 +2,8 @@
 
 import { Button, type ButtonProps } from '@e-master/ui';
 import { useTranslations } from 'next-intl';
-import { useRouter } from 'next/navigation';
 import { useTransition } from 'react';
+import { useRouter } from '@/i18n/navigation';
 import { logoutAction } from '@/server/actions/auth';
 import { ROUTES } from '@/shared/routes';
 

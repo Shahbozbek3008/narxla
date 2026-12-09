@@ -1,7 +1,7 @@
 'use client';
 
 import type { SessionUser } from '@e-master/api';
-import { MotionProvider, SpotlightTracker, Toaster, UiTextProvider } from '@e-master/ui';
+import { MotionProvider, Toaster, UiTextProvider } from '@e-master/ui';
 import { useTranslations } from 'next-intl';
 import { Suspense, useMemo, type ReactNode } from 'react';
 import { AuthDialog, AuthProvider, AuthUrlTrigger } from '@/features/auth';
@@ -33,7 +33,6 @@ export function Providers({ viewer, children }: { viewer: SessionUser | null; ch
             <AuthUrlTrigger />
           </Suspense>
           <Toaster />
-          <SpotlightTracker />
         </AuthProvider>
       </UiTextBridge>
     </MotionProvider>

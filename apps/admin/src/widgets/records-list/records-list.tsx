@@ -1,5 +1,5 @@
 import type { AdminKind, AdminRecord } from '@e-master/api';
-import { COLLAPSE_EXIT, Reveal, Skeleton } from '@e-master/ui';
+import { blurFadeItem, COLLAPSE_EXIT, Skeleton } from '@e-master/ui';
 import { AnimatePresence } from 'motion/react';
 import * as m from 'motion/react-m';
 import type { ReactNode } from 'react';
@@ -29,12 +29,13 @@ export function RecordsList<K extends AdminKind>({ kind, records, loading, onOpe
           ))}
         </div>
       ) : records && records.length > 0 ? (
-        <Reveal as="ul" stagger className="m-0 list-none p-0">
-          <AnimatePresence initial={false}>
-            {records.map((record) => {
+        <ul className="m-0 list-none p-0">
+          <AnimatePresence>
+            {records.map((record, index) => {
               const summary = summarize(kind, record);
               return (
                 <m.li
+                  {...blurFadeItem(index)}
                   key={record.id}
                   layout="position"
                   exit={COLLAPSE_EXIT}
@@ -63,7 +64,7 @@ export function RecordsList<K extends AdminKind>({ kind, records, loading, onOpe
               );
             })}
           </AnimatePresence>
-        </Reveal>
+        </ul>
       ) : (
         <div className="flex flex-col items-center gap-4 p-7 text-center text-fg-3">
           {t('empty')}

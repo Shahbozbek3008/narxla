@@ -1,5 +1,6 @@
 import type { Locale } from '../config';
 import { MESSAGES } from '../messages';
+import { adminEn } from './en';
 import { adminRu } from './ru';
 import { adminUz } from './uz';
 
@@ -32,4 +33,5 @@ const shared = (locale: Locale) =>
 export const ADMIN_MESSAGES: Record<Locale, AdminMessages> = {
   uz: { ...shared('uz'), admin: adminUz },
   ru: { ...shared('ru'), admin: adminRu },
+  en: { ...shared('en'), admin: adminEn },
 };

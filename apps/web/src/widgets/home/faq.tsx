@@ -1,6 +1,6 @@
 'use client';
 
-import { cn, Eyebrow, Reveal, SectionTitle } from '@e-master/ui';
+import { BlurFade, cn, Eyebrow, SectionTitle } from '@e-master/ui';
 import { Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
@@ -15,8 +15,9 @@ export function Faq() {
   const [open, setOpen] = useState<Question | null>(QUESTIONS[0]);
 
   return (
-    <Reveal
+    <BlurFade
       as="section"
+      inView
       className="mt-[clamp(40px,8vw,104px)] grid gap-[clamp(24px,5vw,64px)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]"
     >
       <div>
@@ -57,6 +58,6 @@ export function Faq() {
           );
         })}
       </div>
-    </Reveal>
+    </BlurFade>
   );
 }

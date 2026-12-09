@@ -1,7 +1,7 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import { useCallback } from 'react';
+import { useRouter } from '@/i18n/navigation';
 import { ROUTES } from '@/shared/routes';
 import { useAuth, type SignUpRole } from './auth-context';
 

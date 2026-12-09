@@ -2,8 +2,8 @@
 
 import { LogoMark } from '@e-master/ui';
 import { useTranslations } from 'next-intl';
-import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { Link } from '@/i18n/navigation';
 import { useAuthGate } from '@/features/auth';
 import { ROUTES } from '@/shared/routes';
 

@@ -23,7 +23,7 @@ export default async function HomePage() {
   const [masters, jobs] = await Promise.all([api.masters.list({}), api.jobs.list({})]);
 
   return (
-    <div className="animate-screen-in">
+    <div>
       <HomeHero />
       <RoleCards />
       <HomeCategories />

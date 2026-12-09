@@ -1,5 +1,5 @@
 import { TIME_ZONE, ADMIN_MESSAGES, type Locale } from '@e-master/i18n';
-import { MotionProvider, SpotlightTracker, Toaster, UiTextProvider } from '@e-master/ui';
+import { MotionProvider, Toaster, UiTextProvider } from '@e-master/ui';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
 import { IntlProvider, useTranslations } from 'use-intl';
@@ -43,7 +43,6 @@ export function AppProviders({ children }: { children: ReactNode }) {
             <UiTextBridge>
               {children}
               <Toaster offset={24} mobileOffset={24} />
-              <SpotlightTracker />
             </UiTextBridge>
           </MotionProvider>
         </SetLocaleContext>

@@ -2,25 +2,26 @@
 
 import { JOB_LIFETIME_DAYS, JOB_STATUS_TONE, type MyJob } from '@e-master/api';
 import { relativeTime } from '@e-master/i18n';
-import { Button, COLLAPSE_EXIT, PathIcon, Reveal, StatusBadge } from '@e-master/ui';
+import { BlurFade, blurFadeItem, Button, COLLAPSE_EXIT, PathIcon, StatusBadge } from '@e-master/ui';
 import { AnimatePresence } from 'motion/react';
 import * as m from 'motion/react-m';
 import { useTranslations } from 'next-intl';
-import Link from 'next/link';
 import { useState } from 'react';
+import { Link } from '@/i18n/navigation';
 import { JobActionsSheet } from '@/features/manage-job/job-actions-sheet';
 import { useJobCommands } from '@/features/manage-job/use-job-commands';
 import { ICONS } from '@/shared/icons';
 import { ROUTES } from '@/shared/routes';
 import { useDistrictName } from '@/shared/use-district-names';
 
-function MyJobRow({ job, now, onActions }: { job: MyJob; now: number; onActions: () => void }) {
+function MyJobRow({ job, now, index, onActions }: { job: MyJob; now: number; index: number; onActions: () => void }) {
   const t = useTranslations();
   const districtName = useDistrictName();
   const posted = relativeTime(job.createdAt, now);
 
   return (
     <m.li
+      {...blurFadeItem(index)}
       layout="position"
       exit={COLLAPSE_EXIT}
       className="flex flex-wrap items-center gap-x-3 gap-y-2 overflow-hidden border-b border-line px-4 py-3.5 last:border-b-0"
@@ -88,15 +89,15 @@ export function MyJobs({ jobs, now }: { jobs: MyJob[]; now: number }) {
       </div>
       <div className="mt-3 overflow-hidden rounded-xl border border-line bg-s1">
         {visibleJobs.length === 0 ? (
-          <div className="animate-screen-in px-4 py-7 text-center text-sm text-fg-3">{t('noJobs')}</div>
+          <BlurFade className="px-4 py-7 text-center text-sm text-fg-3">{t('noJobs')}</BlurFade>
         ) : (
-          <Reveal as="ul" stagger className="m-0 list-none p-0">
-            <AnimatePresence initial={false}>
-              {visibleJobs.map((job) => (
-                <MyJobRow key={job.id} job={job} now={now} onActions={() => openActions(job)} />
+          <ul className="m-0 list-none p-0">
+            <AnimatePresence>
+              {visibleJobs.map((job, index) => (
+                <MyJobRow key={job.id} job={job} now={now} index={index} onActions={() => openActions(job)} />
               ))}
             </AnimatePresence>
-          </Reveal>
+          </ul>
         )}
       </div>
       <p className="m-0 mt-2 text-xs text-fg-3">{t('jobsNote', { days: JOB_LIFETIME_DAYS })}</p>

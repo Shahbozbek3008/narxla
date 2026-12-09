@@ -1,10 +1,10 @@
 'use client';
 
 import { ALL_DISTRICTS, type CatalogPage, type MasterSummary, type MastersQuery } from '@e-master/api';
-import { Button, EmptyState, notify, Reveal } from '@e-master/ui';
+import { BlurFade, Button, EmptyState, notify, staggerDelay } from '@e-master/ui';
 import { useTranslations } from 'next-intl';
-import Link from 'next/link';
 import { useState, useTransition } from 'react';
+import { Link } from '@/i18n/navigation';
 import { MasterCard } from '@/entities/master/master-card';
 import { loadMastersAction } from '@/server/actions/misc';
 import { activeFilterCount } from '@/shared/filters';
@@ -12,6 +12,8 @@ import { ROUTES } from '@/shared/routes';
 import { useErrorMessage } from '@/shared/use-error-message';
 
 type MastersGridProps = { initial: CatalogPage<MasterSummary>; query: MastersQuery };
+
+const PAGE_STAGGER = 12;
 
 export function MastersGrid({ initial, query }: MastersGridProps) {
   const t = useTranslations();
@@ -48,11 +50,13 @@ export function MastersGrid({ initial, query }: MastersGridProps) {
 
   return (
     <>
-      <Reveal stagger className="mt-5 grid grid-cols-[repeat(auto-fill,minmax(min(100%,290px),1fr))] gap-3 md:gap-4">
-        {items.map((master) => (
-          <MasterCard key={master.id} master={master} />
+      <div className="mt-5 grid grid-cols-[repeat(auto-fill,minmax(min(100%,290px),1fr))] gap-3 md:gap-4">
+        {items.map((master, index) => (
+          <BlurFade key={master.id} inView delay={staggerDelay(index % PAGE_STAGGER)}>
+            <MasterCard master={master} />
+          </BlurFade>
         ))}
-      </Reveal>
+      </div>
       {cursor && (
         <div className="mt-6 flex justify-center">
           <Button variant="secondary" size="lg" loading={pending} onClick={loadMore} className="w-full font-medium md:w-auto">

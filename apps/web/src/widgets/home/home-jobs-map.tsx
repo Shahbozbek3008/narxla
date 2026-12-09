@@ -1,10 +1,10 @@
 'use client';
 
 import { shortBudget, type JobSummary } from '@e-master/api';
-import { PathIcon, Reveal } from '@e-master/ui';
+import { BlurFade, PathIcon } from '@e-master/ui';
 import { useTranslations } from 'next-intl';
-import { useRouter } from 'next/navigation';
 import { useMemo } from 'react';
+import { useRouter } from '@/i18n/navigation';
 import { useAuth } from '@/features/auth';
 import { ICONS } from '@/shared/icons';
 import { ROUTES } from '@/shared/routes';
@@ -29,7 +29,7 @@ export function HomeJobsMap({ jobs }: { jobs: JobSummary[] }) {
   );
 
   return (
-    <Reveal as="section" className="mt-[clamp(40px,8vw,104px)]">
+    <BlurFade as="section" inView className="mt-[clamp(40px,8vw,104px)]">
       <SectionHeading eyebrow={t('home.mapEyebrow')} title={t('home.mapTitle')} link={{ href: ROUTES.jobs, label: t('home.mapAll') }} />
       <div className="relative isolate mt-5 h-[340px] overflow-hidden rounded-2xl border border-line bg-s2 md:h-[440px]">
         <MapView markers={markers} fitKey={`home:${markers.length}:${!!viewer}`} onMarkerClick={(id) => router.push(ROUTES.job(id))} />
@@ -42,6 +42,6 @@ export function HomeJobsMap({ jobs }: { jobs: JobSummary[] }) {
           <MapNotice placement="bottom">{t('home.mapNoteGuest')}</MapNotice>
         )}
       </div>
-    </Reveal>
+    </BlurFade>
   );
 }

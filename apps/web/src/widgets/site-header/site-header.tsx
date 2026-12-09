@@ -1,16 +1,16 @@
 'use client';
 
-import { avatarColor, initialsOf } from '@e-master/api';
+import { avatarColor, initialsOf, type City } from '@e-master/api';
 import { Button, cn, Logo, PathIcon, ThemeToggle } from '@e-master/ui';
 import { useTranslations } from 'next-intl';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { Link, usePathname } from '@/i18n/navigation';
 import { useAuthGate } from '@/features/auth';
+import { CityPicker } from '@/features/city-picker/city-picker';
 import { LocaleSwitcher } from '@/features/locale-switcher/locale-switcher';
 import { ICONS } from '@/shared/icons';
 import { ROUTES } from '@/shared/routes';
 
-export function SiteHeader() {
+export function SiteHeader({ city }: { city: City }) {
   const t = useTranslations('nav');
   const pathname = usePathname();
   const { viewer, openAuth, goPostJob } = useAuthGate();
@@ -21,10 +21,13 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-line bg-nav backdrop-blur-[12px] backdrop-saturate-[180%]">
-      <div className="page-x flex h-[52px] items-center gap-7 md:h-[60px]">
-        <Link href={ROUTES.home} aria-label={t('home')} className="shrink-0">
-          <Logo />
-        </Link>
+      <div className="page-x flex h-[52px] items-center gap-2 md:h-[60px] md:gap-7">
+        <div className="flex min-w-0 items-center gap-0.5 md:gap-3">
+          <Link href={ROUTES.home} aria-label={t('home')} className="shrink-0">
+            <Logo className="max-[379px]:[&>span:last-child]:hidden" />
+          </Link>
+          <CityPicker initialCity={city} />
+        </div>
         <nav aria-label={t('main')} className="hidden self-stretch md:flex">
           {tabs.map((tab) => {
             const active = pathname.startsWith(tab.href) && pathname !== ROUTES.postJob;

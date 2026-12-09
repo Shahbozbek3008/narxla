@@ -1,11 +1,10 @@
 'use client';
 
 import { shortBudget, type JobSummary } from '@e-master/api';
-import { Button, cn, EmptyState, PathIcon, Reveal } from '@e-master/ui';
+import { BlurFade, Button, cn, EmptyState, PathIcon, staggerDelay } from '@e-master/ui';
 import { useTranslations } from 'next-intl';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
+import { Link, useRouter } from '@/i18n/navigation';
 import { JobCard } from '@/entities/job/job-card';
 import { useAuth } from '@/features/auth';
 import { ICONS } from '@/shared/icons';
@@ -48,10 +47,12 @@ export function JobsExplorer({ jobs, now, district, filtered }: JobsExplorerProp
   return (
     <>
       <div className="mt-4 grid items-start gap-4 md:grid-cols-[360px_minmax(0,1fr)] xl:grid-cols-[440px_minmax(0,1fr)]">
-        <Reveal key={fitKey} stagger className={cn('min-w-0 flex-col gap-2 md:flex', view === 'list' ? 'flex' : 'hidden')}>
+        <div key={fitKey} className={cn('min-w-0 flex-col gap-2 md:flex', view === 'list' ? 'flex' : 'hidden')}>
           <div className="text-[13px] text-fg-3">{t('jobs.count', { count: jobs.length, district: districtName(district) })}</div>
-          {jobs.map((job) => (
-            <JobCard key={job.id} job={job} now={now} active={job.id === selected} onHover={setSelected} />
+          {jobs.map((job, index) => (
+            <BlurFade key={job.id} delay={staggerDelay(index)}>
+              <JobCard job={job} now={now} active={job.id === selected} onHover={setSelected} />
+            </BlurFade>
           ))}
           {jobs.length === 0 && (
             <EmptyState className="flex flex-col items-center gap-4 py-10">
@@ -63,7 +64,7 @@ export function JobsExplorer({ jobs, now, district, filtered }: JobsExplorerProp
               )}
             </EmptyState>
           )}
-        </Reveal>
+        </div>
         <div
           className={cn(
             'relative isolate h-[calc(100dvh-300px)] min-h-[320px] overflow-hidden rounded-xl border border-line bg-s2 md:sticky md:top-[84px] md:block md:h-[calc(100vh-220px)]',

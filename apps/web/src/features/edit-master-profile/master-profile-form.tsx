@@ -4,9 +4,9 @@ import { CATEGORIES, DISTRICTS, formatNumber, formatPhone, PRICE_UNITS, type MyM
 import { Button, Form, FormChoiceGroup, FormInput, FormSelect, FormTextarea, Input, notify } from '@e-master/ui';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslations } from 'next-intl';
-import { useRouter } from 'next/navigation';
 import { useMemo, useTransition } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
+import { useRouter } from '@/i18n/navigation';
 import { LogoutButton } from '@/features/logout/logout-button';
 import { FormMediaField } from '@/features/upload-media/form-media-field';
 import { saveProfileAction } from '@/server/actions/profile';

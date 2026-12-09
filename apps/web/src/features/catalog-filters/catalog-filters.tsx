@@ -3,9 +3,9 @@
 import { ALL_CATEGORIES_ICON, ALL_DISTRICTS, CATEGORY_ICONS, type Category } from '@e-master/api';
 import { cn, Form, FormInput, FormSelect, PathIcon } from '@e-master/ui';
 import { useTranslations } from 'next-intl';
-import { usePathname, useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
+import { usePathname, useRouter } from '@/i18n/navigation';
 import { filtersToSearch, type CatalogFilters as Filters } from '@/shared/filters';
 import { ICONS } from '@/shared/icons';
 import { useCatalogTransition } from './catalog-transition';

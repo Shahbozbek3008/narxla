@@ -2,9 +2,9 @@
 
 import { Button, Form, FormRadioGroup, notify, ResponsiveDialog } from '@e-master/ui';
 import { useTranslations } from 'next-intl';
-import { useRouter } from 'next/navigation';
 import { useTransition } from 'react';
 import { useForm } from 'react-hook-form';
+import { useRouter } from '@/i18n/navigation';
 import { closeJobAction } from '@/server/actions/jobs';
 import { useErrorMessage } from '@/shared/use-error-message';
 

@@ -2,8 +2,7 @@
 
 import { cn, PathIcon } from '@e-master/ui';
 import { useTranslations } from 'next-intl';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { Link, usePathname } from '@/i18n/navigation';
 import { useAuthGate } from '@/features/auth';
 import { ICONS } from '@/shared/icons';
 import { isDetailRoute, ROUTES } from '@/shared/routes';

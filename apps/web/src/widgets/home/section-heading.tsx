@@ -1,5 +1,5 @@
 import { Button, Eyebrow, SectionTitle } from '@e-master/ui';
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
 
 type SectionHeadingProps = { eyebrow: string; title: string; link?: { href: string; label: string } };
 

@@ -3,9 +3,9 @@
 import { phoneDigits } from '@e-master/api';
 import { Button, Form, notify, ResponsiveDialog } from '@e-master/ui';
 import { useTranslations } from 'next-intl';
-import { useRouter } from 'next/navigation';
 import { useEffect, useState, useTransition } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
+import { useRouter } from '@/i18n/navigation';
 import { requestOtpAction, verifyOtpAction } from '@/server/actions/auth';
 import { ROUTES } from '@/shared/routes';
 import { useErrorMessage } from '@/shared/use-error-message';

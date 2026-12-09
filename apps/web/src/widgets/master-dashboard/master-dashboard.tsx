@@ -1,7 +1,7 @@
 import { MOD_STATUS_TONE, type MyMasterProfile, type SessionUser } from '@e-master/api';
 import { Button, StatusBadge } from '@e-master/ui';
 import { useTranslations } from 'next-intl';
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
 import { MasterProfileForm } from '@/features/edit-master-profile/master-profile-form';
 import { BusyToggle } from '@/features/toggle-busy/busy-toggle';
 import { ROUTES } from '@/shared/routes';

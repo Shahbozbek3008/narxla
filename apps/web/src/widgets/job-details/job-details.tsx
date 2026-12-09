@@ -1,5 +1,5 @@
 import { shortBudget, type JobDetail } from '@e-master/api';
-import { BlockTitle, StatusBadge } from '@e-master/ui';
+import { BlockTitle, BlurFade, StatusBadge } from '@e-master/ui';
 import { JOB_STATUS_TONE } from '@e-master/api';
 import { useTranslations } from 'next-intl';
 import { ReportButton } from '@/features/report/report-button';
@@ -25,17 +25,23 @@ export function JobDetails({ job, now }: { job: JobDetail; now: number }) {
   ];
 
   return (
-    <div className="animate-screen-in">
+    <BlurFade>
       <BackLink href={ROUTES.jobs}>{t('job.back')}</BackLink>
       <div className="mt-4 grid items-start gap-7 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex min-w-0 flex-col gap-6">
           <div>
             <div className="flex flex-wrap items-center gap-2 text-[13px]">
-              <span className="flex h-6 items-center rounded-md bg-accent-soft px-[9px] font-medium text-accent-text">{t(`categories.${job.category}`)}</span>
+              <span className="flex h-6 items-center rounded-md bg-accent-soft px-[9px] font-medium text-accent-text">
+                {t(`categories.${job.category}`)}
+              </span>
               <span className="text-fg-3">{t(posted.key, { count: posted.count })}</span>
-              {job.isOwner && job.status !== 'ACTIVE' && <StatusBadge label={t(`jobStatus.${job.status}`)} tone={JOB_STATUS_TONE[job.status]} />}
+              {job.isOwner && job.status !== 'ACTIVE' && (
+                <StatusBadge label={t(`jobStatus.${job.status}`)} tone={JOB_STATUS_TONE[job.status]} />
+              )}
             </div>
-            <h1 className="m-0 mt-2.5 font-display text-[clamp(24px,3vw,30px)] leading-[1.2] font-semibold tracking-[-0.04em]">{job.title}</h1>
+            <h1 className="m-0 mt-2.5 font-display text-[clamp(24px,3vw,30px)] leading-[1.2] font-semibold tracking-[-0.04em]">
+              {job.title}
+            </h1>
           </div>
           <JobPhotos media={job.media} />
           <div className="grid grid-cols-[repeat(auto-fit,minmax(140px,1fr))] overflow-hidden rounded-xl border border-line bg-s1">
@@ -66,6 +72,6 @@ export function JobDetails({ job, now }: { job: JobDetail; now: number }) {
           contact={job.contact}
         />
       )}
-    </div>
+    </BlurFade>
   );
 }

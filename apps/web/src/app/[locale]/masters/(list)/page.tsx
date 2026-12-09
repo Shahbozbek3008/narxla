@@ -1,4 +1,4 @@
-import { Lead, PageTitle } from '@e-master/ui';
+import { BlurFade, Lead, PageTitle } from '@e-master/ui';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { CatalogFilters } from '@/features/catalog-filters/catalog-filters';
@@ -19,7 +19,7 @@ export default async function MastersPage({ searchParams }: { searchParams: Prom
   const page = await (await getApi()).masters.list(query);
 
   return (
-    <div className="animate-screen-in">
+    <BlurFade>
       <PageTitle>{t('title')}</PageTitle>
       <Lead>{t('lead')}</Lead>
       <CatalogTransition>
@@ -28,6 +28,6 @@ export default async function MastersPage({ searchParams }: { searchParams: Prom
           <MastersGrid key={JSON.stringify(query)} initial={page} query={query} />
         </CatalogResults>
       </CatalogTransition>
-    </div>
+    </BlurFade>
   );
 }

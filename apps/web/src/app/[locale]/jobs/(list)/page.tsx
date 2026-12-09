@@ -1,4 +1,4 @@
-import { Lead, PageTitle } from '@e-master/ui';
+import { BlurFade, Lead, PageTitle } from '@e-master/ui';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { CatalogFilters } from '@/features/catalog-filters/catalog-filters';
@@ -19,7 +19,7 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
   const page = await (await getApi()).jobs.list(toQuery(filters));
 
   return (
-    <div className="animate-screen-in">
+    <BlurFade>
       <PageTitle>{t('jobs.title')}</PageTitle>
       <Lead>{viewer ? t('jobs.leadUser') : t('jobs.leadGuest')}</Lead>
       <CatalogTransition>
@@ -28,6 +28,6 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
           <JobsExplorer jobs={page.items} now={requestTime()} district={filters.district} filtered={activeFilterCount(filters) > 0} />
         </CatalogResults>
       </CatalogTransition>
-    </div>
+    </BlurFade>
   );
 }

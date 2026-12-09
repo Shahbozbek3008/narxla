@@ -1,12 +1,12 @@
 'use client';
 
 import { CATEGORIES, CATEGORY_ICONS, formatPhone, type JobDetail } from '@e-master/api';
-import { Button, Form, FormChoiceGroup, FormInput, FormTextarea, Input, notify, PathIcon } from '@e-master/ui';
+import { BlurFade, Button, Form, FormChoiceGroup, FormInput, FormTextarea, Input, notify, PathIcon } from '@e-master/ui';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslations } from 'next-intl';
-import { useRouter } from 'next/navigation';
 import { useMemo, useTransition } from 'react';
 import { useForm, type FieldErrors } from 'react-hook-form';
+import { useRouter } from '@/i18n/navigation';
 import { FormLocationField } from '@/features/pick-location/form-location-field';
 import { FormMediaField } from '@/features/upload-media/form-media-field';
 import { createJobAction, updateJobAction } from '@/server/actions/jobs';
@@ -27,7 +27,6 @@ import {
 } from './job-form-schema';
 
 type JobFormProps = { phone: string; job?: JobDetail };
-
 
 const firstError = (errors: FieldErrors<JobFormValues>) => errors.title?.message ?? errors.location?.message ?? null;
 
@@ -69,7 +68,7 @@ export function JobForm({ phone, job }: JobFormProps) {
     });
 
   return (
-    <div className="mx-auto max-w-[720px] animate-screen-in">
+    <BlurFade className="mx-auto max-w-[720px]">
       <h1 className="m-0 font-display text-[clamp(22px,3vw,32px)] leading-[1.15] font-semibold tracking-[-0.04em]">
         {editing ? t('postJob.editTitle') : t('postJob.title')}
       </h1>
@@ -141,6 +140,6 @@ export function JobForm({ phone, job }: JobFormProps) {
           </Button>
         </div>
       </Form>
-    </div>
+    </BlurFade>
   );
 }

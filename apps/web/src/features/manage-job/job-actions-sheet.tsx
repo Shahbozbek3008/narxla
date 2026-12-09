@@ -3,8 +3,8 @@
 import { JOB_LIFETIME_DAYS, type MyJob } from '@e-master/api';
 import { Button, cn, PathIcon, ResponsiveDialog } from '@e-master/ui';
 import { useTranslations } from 'next-intl';
-import Link from 'next/link';
 import { useState, type ComponentProps, type ReactNode } from 'react';
+import { Link } from '@/i18n/navigation';
 import { ICONS } from '@/shared/icons';
 import { ROUTES } from '@/shared/routes';
 import type { JobCommand } from './use-job-commands';

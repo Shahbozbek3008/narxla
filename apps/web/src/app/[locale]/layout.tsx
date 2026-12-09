@@ -1,24 +1,33 @@
-import { MOTION_SCRIPT, resolveTheme, THEME_COOKIE } from '@e-master/ui';
+import { CITY_COOKIE, resolveCity } from '@e-master/api';
+import { LOCALES } from '@e-master/i18n';
+import { resolveTheme, THEME_COOKIE } from '@e-master/ui';
 import type { Metadata, Viewport } from 'next';
 import { NextIntlClientProvider } from 'next-intl';
-import { getLocale, getTranslations } from 'next-intl/server';
+import { hasLocale } from 'next-intl';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Geist, Geist_Mono, Inter } from 'next/font/google';
 import { cookies } from 'next/headers';
+import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
+import { routing } from '@/i18n/routing';
 import { getViewer } from '@/server/api';
 import { MobileTabBar } from '@/widgets/mobile-tab-bar/mobile-tab-bar';
 import { SiteFooter } from '@/widgets/site-footer/site-footer';
 import { SiteHeader } from '@/widgets/site-header/site-header';
 import { Providers } from './providers';
-import './globals.css';
+import '../globals.css';
 
 const geist = Geist({ subsets: ['latin'], variable: '--font-geist', weight: ['400', '500', '600', '700'] });
 const inter = Inter({ subsets: ['latin', 'cyrillic'], variable: '--font-inter', weight: ['400', '500', '600'] });
 const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono', weight: ['400', '500'] });
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations('meta');
+type LayoutProps = { children: ReactNode; params: Promise<{ locale: string }> };
+
+export async function generateMetadata({ params }: Omit<LayoutProps, 'children'>): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale: hasLocale(routing.locales, locale) ? locale : routing.defaultLocale, namespace: 'meta' });
   return {
+    alternates: { languages: Object.fromEntries(LOCALES.map((item) => [item, `/${item}`])) },
     metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'),
     title: { default: t('title'), template: '%s · e-master' },
     description: t('description'),
@@ -36,19 +45,19 @@ export const viewport: Viewport = {
   ],
 };
 
-export default async function RootLayout({ children }: { children: ReactNode }) {
-  const [store, viewer, locale] = await Promise.all([cookies(), getViewer(), getLocale()]);
+export default async function LocaleLayout({ children, params }: LayoutProps) {
+  const { locale } = await params;
+  if (!hasLocale(routing.locales, locale)) notFound();
+  setRequestLocale(locale);
+  const [store, viewer] = await Promise.all([cookies(), getViewer()]);
   const theme = resolveTheme(store.get(THEME_COOKIE)?.value);
 
   return (
     <html lang={locale} data-theme={theme} className={`${geist.variable} ${inter.variable} ${geistMono.variable}`} suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: MOTION_SCRIPT }} />
-      </head>
       <body className="bg-bg pb-[72px] font-sans text-fg antialiased md:pb-0">
         <NextIntlClientProvider>
           <Providers viewer={viewer}>
-            <SiteHeader />
+            <SiteHeader city={resolveCity(store.get(CITY_COOKIE)?.value)} />
             <main className="page-x pt-[clamp(20px,3vw,32px)] pb-12">{children}</main>
             <SiteFooter />
             <MobileTabBar />

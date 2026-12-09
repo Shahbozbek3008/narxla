@@ -1,13 +1,24 @@
 'use client';
 
 import { ALL_DISTRICTS } from '@e-master/api';
-import { Button, cn, Form, FormSelect, PathIcon, Reveal, type SelectTriggerState } from '@e-master/ui';
+import {
+  AnimatedGridPattern,
+  AnimatedShinyText,
+  BlurFade,
+  cn,
+  Form,
+  FormSelect,
+  PathIcon,
+  ShimmerButton,
+  staggerDelay,
+  TextAnimate,
+  type SelectTriggerState,
+} from '@e-master/ui';
 import { ChevronDown } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useRouter } from 'next/navigation';
-import { useReducedMotion } from 'motion/react';
-import { useRef, useState, type ComponentProps, type PointerEvent, type ReactNode } from 'react';
+import { useState, type ComponentProps, type ReactNode } from 'react';
 import { useForm } from 'react-hook-form';
+import { useRouter } from '@/i18n/navigation';
 import { ALL_CATEGORIES, useCategoryOptions, useDistrictOptions, type CategoryValue } from '@/features/catalog-filters/use-catalog-options';
 import { filtersToSearch } from '@/shared/filters';
 import { ICONS } from '@/shared/icons';
@@ -18,8 +29,6 @@ type Mode = 'owner' | 'master';
 type HeroValues = { category: CategoryValue; district: string };
 
 const MODES: Mode[] = ['owner', 'master'];
-
-const GLOW_FOLLOW = 0.3;
 
 type HeroCellProps<T extends string> = ComponentProps<'button'> & { icon: ReactNode; state: SelectTriggerState<T> };
 
@@ -47,19 +56,6 @@ export function HomeHero() {
   const categoryOptions = useCategoryOptions();
   const districtOptions = useDistrictOptions();
   const form = useForm<HeroValues>({ defaultValues: { category: ALL_CATEGORIES, district: ALL_DISTRICTS } });
-  const glow = useRef<HTMLDivElement>(null);
-  const reducedMotion = useReducedMotion();
-
-  const moveGlow = (x: number, y: number) => {
-    glow.current?.style.setProperty('--glow-x', `${x}px`);
-    glow.current?.style.setProperty('--glow-y', `${y}px`);
-  };
-
-  const followPointer = (event: PointerEvent<HTMLElement>) => {
-    if (event.pointerType !== 'mouse' || reducedMotion) return;
-    const rect = event.currentTarget.getBoundingClientRect();
-    moveGlow((event.clientX - rect.left - rect.width / 2) * GLOW_FOLLOW, (event.clientY - rect.top - rect.height / 2) * GLOW_FOLLOW);
-  };
 
   const submit = ({ category, district }: HeroValues) => {
     const search = filtersToSearch({ category: category === ALL_CATEGORIES ? null : category, district });
@@ -67,33 +63,42 @@ export function HomeHero() {
   };
 
   return (
-    <Reveal
-      as="section"
-      stagger
-      onPointerMove={followPointer}
-      onPointerLeave={() => moveGlow(0, 0)}
-      className="relative pt-[clamp(32px,7vw,88px)] pb-[clamp(40px,6vw,72px)] text-center"
-    >
-      <div
-        ref={glow}
-        aria-hidden
-        className="pointer-events-none absolute -top-[140px] left-1/2 h-[560px] w-[min(960px,100vw)] -translate-x-1/2 bg-[radial-gradient(ellipse_at_center,var(--glow),transparent_62%)] transition-transform duration-[1.4s] ease-[cubic-bezier(.16,1,.3,1)] [transform:translate3d(var(--glow-x,0px),var(--glow-y,0px),0)]"
-      />
+    <section className="relative pt-[clamp(32px,7vw,88px)] pb-[clamp(40px,6vw,72px)] text-center">
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 -top-10 bottom-0 bg-[linear-gradient(var(--grid)_1px,transparent_1px),linear-gradient(90deg,var(--grid)_1px,transparent_1px)] bg-[size:64px_64px] [mask-image:radial-gradient(ellipse_60%_60%_at_50%_20%,#000_20%,transparent_75%)]"
+        className="pointer-events-none absolute -top-[140px] left-1/2 h-[560px] w-[min(960px,100vw)] -translate-x-1/2 bg-[radial-gradient(ellipse_at_center,var(--glow),transparent_62%)]"
       />
-      <div className="relative inline-flex h-7 items-center gap-2 rounded-full border border-line-2 bg-s1 px-3 text-[13px] text-fg-2">
-        <span className="size-1.5 rounded-full bg-ok" />
-        {t('home.badge')}
-      </div>
-      <h1 className="relative mx-auto mt-5 mb-0 max-w-[800px] font-display text-[clamp(36px,6.4vw,68px)] leading-[1.02] font-semibold tracking-[-0.05em] text-balance">
+      <AnimatedGridPattern
+        width={64}
+        height={64}
+        numSquares={24}
+        maxOpacity={0.12}
+        duration={3}
+        className="inset-x-0 -top-10 h-[calc(100%+40px)] stroke-[var(--grid)] text-accent [mask-image:radial-gradient(ellipse_60%_60%_at_50%_20%,#000_20%,transparent_75%)] [&_pattern_path]:stroke-[var(--grid)]"
+      />
+      <BlurFade className="relative inline-flex h-7 items-center gap-2 rounded-full border border-line-2 bg-s1 px-3 text-[13px]">
+        <span className="size-1.5 animate-pulse-ok rounded-full bg-ok" />
+        <AnimatedShinyText>{t('home.badge')}</AnimatedShinyText>
+      </BlurFade>
+      <TextAnimate
+        as="h1"
+        by="word"
+        animation="blurInUp"
+        startOnView={false}
+        delay={staggerDelay(1)}
+        duration={0.6}
+        className="relative mx-auto mt-5 mb-0 max-w-[800px] font-display text-[clamp(36px,6.4vw,68px)] leading-[1.02] font-semibold tracking-[-0.05em] text-balance"
+      >
         {t('home.title')}
-      </h1>
-      <p className="relative mx-auto mt-[18px] mb-0 max-w-[560px] text-[clamp(16px,1.8vw,19px)] leading-[1.6] text-pretty text-fg-2">
-        {t('home.lead')}
-      </p>
-      <div className="relative mx-auto mt-8 max-w-[680px] text-left">
+      </TextAnimate>
+      <BlurFade
+        as="div"
+        delay={staggerDelay(4)}
+        className="relative mx-auto mt-[18px] mb-0 max-w-[560px] text-[clamp(16px,1.8vw,19px)] leading-[1.6] text-pretty text-fg-2"
+      >
+        <p className="m-0">{t('home.lead')}</p>
+      </BlurFade>
+      <BlurFade delay={staggerDelay(6)} className="relative mx-auto mt-8 max-w-[680px] text-left">
         <div role="tablist" className="mb-3 flex justify-center gap-5">
           {MODES.map((item) => (
             <button
@@ -147,12 +152,12 @@ export function HomeHero() {
             )}
           />
           <div className="border-t border-line p-1.5 sm:border-t-0">
-            <Button type="submit" size="md" className="h-[42px] w-full px-[18px] text-[15px] font-semibold">
+            <ShimmerButton type="submit" borderRadius="8px" className="h-[42px] w-full px-[18px] py-0 text-[15px]">
               {mode === 'owner' ? t('home.searchMasters') : t('home.searchJobs')}
-            </Button>
+            </ShimmerButton>
           </div>
         </Form>
-      </div>
-    </Reveal>
+      </BlurFade>
+    </section>
   );
 }

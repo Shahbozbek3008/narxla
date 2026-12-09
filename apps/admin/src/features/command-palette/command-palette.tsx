@@ -1,4 +1,4 @@
-import { LOCALES } from '@e-master/i18n';
+import { LOCALE_LABELS, LOCALES } from '@e-master/i18n';
 import { cn, Dialog, DialogContent, DialogDescription, DialogTitle, PathIcon, toggleTheme, useDocumentTheme } from '@e-master/ui';
 import { Languages, LogOut, Moon, Search, Sun } from 'lucide-react';
 import { useCallback, useEffect, useId, useMemo, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
@@ -36,7 +36,6 @@ function usePaletteItems(query: string, close: () => void) {
   const signOut = useSignOut();
   const summarize = useRecordSummary(useNow());
   const search = useRecordSearch(query);
-  const nextLocale = LOCALES[(LOCALES.indexOf(locale) + 1) % LOCALES.length]!;
 
   const items = useMemo(() => {
     const act = (run: () => void) => () => {
@@ -69,13 +68,13 @@ function usePaletteItems(query: string, close: () => void) {
         icon: theme === 'dark' ? <Sun size={16} strokeWidth={1.5} /> : <Moon size={16} strokeWidth={1.5} />,
         run: act(() => toggleTheme(theme)),
       },
-      {
-        id: 'action:locale',
+      ...LOCALES.filter((item) => item !== locale).map<PaletteItem>((item) => ({
+        id: `action:locale:${item}`,
         group: 'actions',
-        label: t('admin.palette.language', { locale: nextLocale.toUpperCase() }),
+        label: t('admin.palette.language', { locale: LOCALE_LABELS[item] }),
         icon: <Languages size={16} strokeWidth={1.5} />,
-        run: act(() => setLocale(nextLocale)),
-      },
+        run: act(() => setLocale(item)),
+      })),
       {
         id: 'action:logout',
         group: 'actions',
@@ -85,7 +84,7 @@ function usePaletteItems(query: string, close: () => void) {
       },
     ];
     return [...records, ...pages.filter((item) => matches(item.label, query)), ...actions.filter((item) => matches(item.label, query))];
-  }, [t, navigate, search.records, summarize, theme, nextLocale, setLocale, signOut, query, close]);
+  }, [t, navigate, search.records, summarize, theme, locale, setLocale, signOut, query, close]);
 
   return { items, searching: search.searching };
 }

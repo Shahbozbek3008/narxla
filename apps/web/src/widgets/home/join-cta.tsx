@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Eyebrow, PathIcon, Reveal, SectionTitle } from '@e-master/ui';
+import { BlurFade, Eyebrow, PathIcon, SectionTitle, ShimmerButton } from '@e-master/ui';
 import { useTranslations } from 'next-intl';
 import { useAuthGate } from '@/features/auth';
 import { ICONS } from '@/shared/icons';
@@ -12,8 +12,9 @@ export function JoinCta() {
   const { goProfile } = useAuthGate();
 
   return (
-    <Reveal
+    <BlurFade
       as="section"
+      inView
       className="relative mt-[clamp(40px,8vw,104px)] grid items-center gap-6 overflow-hidden rounded-[20px] border border-line-2 bg-s1 p-[clamp(28px,5vw,56px)] md:grid-cols-2"
     >
       <div
@@ -32,10 +33,10 @@ export function JoinCta() {
             {t(`joinPerks.${perk}`)}
           </span>
         ))}
-        <Button variant="glow" size="lg" className="mt-2.5 h-[46px] px-5" onClick={() => goProfile('MASTER')}>
+        <ShimmerButton className="mt-2.5 h-[46px] px-5 text-[15px]" onClick={() => goProfile('MASTER')}>
           {t('joinCta')}
-        </Button>
+        </ShimmerButton>
       </div>
-    </Reveal>
+    </BlurFade>
   );
 }

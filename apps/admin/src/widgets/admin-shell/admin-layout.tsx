@@ -1,3 +1,4 @@
+import { BlurFade } from '@e-master/ui';
 import type { AdminSession } from '@e-master/api';
 import { Outlet, useLocation } from 'react-router';
 import { useKeyboardShortcuts } from '@/features/keyboard-shortcuts';
@@ -15,9 +16,9 @@ export function AdminLayout({ session }: { session: AdminSession }) {
       {wide && <Sidebar session={session} />}
       <div className="min-w-0">
         <TopBar session={session} wide={wide} />
-        <main key={pathname} className="max-w-[1120px] animate-screen-in px-[clamp(16px,3vw,28px)] pt-[clamp(20px,3vw,32px)] pb-16">
+        <BlurFade as="main" key={pathname} className="max-w-[1120px] px-[clamp(16px,3vw,28px)] pt-[clamp(20px,3vw,32px)] pb-16">
           <Outlet />
-        </main>
+        </BlurFade>
       </div>
     </div>
   );

@@ -31,6 +31,39 @@ export const DISTRICTS: District[] = [
 
 export const ALL_DISTRICTS = 'all';
 
+export const CITIES = [
+  'tashkent',
+  'samarkand',
+  'khorezm',
+  'bukhara',
+  'termez',
+  'surkhandarya',
+  'andijan',
+  'syrdarya',
+  'margilan',
+  'jizzakh',
+  'fergana',
+  'nukus',
+  'kashkadarya',
+  'karakalpakstan',
+  'khiva',
+  'navoi',
+  'tashkent-region',
+  'keles',
+  'namangan',
+  'kokand',
+  'gazalkent',
+] as const;
+
+export type City = (typeof CITIES)[number];
+
+export const DEFAULT_CITY: City = 'tashkent';
+
+export const CITY_COOKIE = 'em-city';
+
+export const resolveCity = (value: string | null | undefined): City =>
+  (CITIES as readonly string[]).includes(value ?? '') ? (value as City) : DEFAULT_CITY;
+
 export const isDistrict = (value: string) => DISTRICTS.some((item) => item.slug === value);
 
 export function nearestDistrict(point: GeoPoint) {

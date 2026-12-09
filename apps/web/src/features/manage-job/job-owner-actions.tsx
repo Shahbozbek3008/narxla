@@ -2,8 +2,8 @@
 
 import { Button } from '@e-master/ui';
 import { useTranslations } from 'next-intl';
-import Link from 'next/link';
 import { useState } from 'react';
+import { Link } from '@/i18n/navigation';
 import { ROUTES } from '@/shared/routes';
 import { CloseJobDialog } from './close-job-dialog';
 

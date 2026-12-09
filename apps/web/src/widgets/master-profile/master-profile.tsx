@@ -1,5 +1,5 @@
 import { avatarColor, initialsOf, type MasterDetail } from '@e-master/api';
-import { Avatar, Badge, BlockTitle, MonoLabel } from '@e-master/ui';
+import { Avatar, Badge, BlockTitle, BlurFade, MonoLabel } from '@e-master/ui';
 import { useTranslations } from 'next-intl';
 import { BackLink } from '@/shared/back-link';
 import { Price, usePriceLabels } from '@/shared/price';
@@ -16,7 +16,7 @@ export function MasterProfile({ master }: { master: MasterDetail }) {
   const photos = master.media.filter((item) => item.kind === 'PHOTO').length;
 
   return (
-    <div className="animate-screen-in">
+    <BlurFade>
       <BackLink href={ROUTES.masters}>{t('master.back')}</BackLink>
       <div className="mt-4 grid items-start gap-7 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex min-w-0 flex-col gap-7">
@@ -78,6 +78,6 @@ export function MasterProfile({ master }: { master: MasterDetail }) {
         <MasterContactCard master={master} />
       </div>
       <ContactBar caption={master.name} headline={priceLabels.text(master.priceFrom, master.priceUnit)} contact={master.contact} />
-    </div>
+    </BlurFade>
   );
 }

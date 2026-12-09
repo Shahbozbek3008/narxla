@@ -36,6 +36,8 @@ export type MasterSummary = {
   districts: DistrictSlug[];
   busy: boolean;
   thumbs: Media[];
+  /** First few services for the catalog card (up to 3). Optional until every backend returns it. */
+  services?: Service[];
 };
 
 export type MasterDetail = MasterSummary & {

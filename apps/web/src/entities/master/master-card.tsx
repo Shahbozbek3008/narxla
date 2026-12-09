@@ -1,82 +1,102 @@
-import { avatarColor, formatNumber, initialsOf, type MasterSummary } from '@e-master/api';
+import { avatarColor, initialsOf, type MasterSummary, type Service } from '@e-master/api';
 import { Avatar, Badge, cn, MagicCard, PathIcon } from '@e-master/ui';
 import { useTranslations } from 'next-intl';
+import type { ReactNode } from 'react';
 import { Link } from '@/i18n/navigation';
-import { useDistrictNames } from '@/shared/use-district-names';
 import { ICONS } from '@/shared/icons';
 import { coverStyle } from '@/shared/media';
+import { Price } from '@/shared/price';
 import { ROUTES } from '@/shared/routes';
+import { useDistrictNames } from '@/shared/use-district-names';
 
-type MasterCardProps = { master: MasterSummary; compact?: boolean };
+type MasterCardProps = {
+  master: MasterSummary;
+  compact?: boolean;
+  /** Primary action rendered in the top-right corner (e.g. the call button from features). */
+  action?: ReactNode;
+};
 
-export function MasterCard({ master, compact = false }: MasterCardProps) {
+/**
+ * Catalog card: identity on top, availability/experience chips, then a short price list
+ * with dotted leaders. The whole card is clickable via a stretched link on the name,
+ * so the action button stays a separate, valid interactive element.
+ */
+export function MasterCard({ master, compact = false, action }: MasterCardProps) {
   const t = useTranslations();
   const districtNames = useDistrictNames();
-  const per = t('common.currencyPer', { unit: t(`units.${master.priceUnit}`) });
+  const cover = master.thumbs[0];
+  // Narrow (compact) columns can't fit service names next to prices — show the starting price only.
+  const services = compact ? [] : (master.services?.slice(0, 3) ?? []);
+  const rows: Service[] = services.length
+    ? services
+    : [{ id: 'base', title: t('masters.basePrice'), price: master.priceFrom, unit: master.priceUnit }];
 
   return (
     <MagicCard
-      className={cn(
-        'h-full rounded-xl transition-[box-shadow,translate] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-2',
-        !compact && 'shadow-1',
-      )}
-      surfaceClassName={compact ? undefined : 'sheen'}
+      className="h-full rounded-xl shadow-1 transition-[box-shadow,translate] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-2"
+      surfaceClassName="sheen"
+      contentClassName="h-full"
     >
-      <Link
-        href={ROUTES.master(master.id)}
-        className="group relative flex h-full flex-col overflow-hidden rounded-[inherit] text-fg hover:text-fg"
-      >
-        <span className="grid w-full grid-cols-3 gap-0.5">
-          {[0, 1, 2].map((slot) => {
-            const media = master.thumbs[slot];
-            return (
-              <span
-                key={slot}
-                style={coverStyle(media)}
-                className="grid aspect-square place-items-center bg-s3 bg-cover bg-center text-white"
-              >
-                {media?.kind === 'VIDEO' && <PathIcon d={ICONS.video} size={compact ? 16 : 18} />}
-              </span>
-            );
-          })}
-        </span>
-        {master.busy && (
-          <Badge tone="overlay" className="absolute top-2 right-2">
-            {t('masters.busy')}
-          </Badge>
-        )}
-        <span className={cn('flex flex-col', compact ? 'gap-2 px-3.5 pt-3 pb-3.5' : 'gap-2.5 px-4 pt-3.5 pb-4')}>
-          <span className={cn('flex items-center', compact ? 'gap-2.5' : 'gap-3')}>
-            <Avatar initials={initialsOf(master.name)} color={avatarColor(master.id)} size={compact ? 34 : 40} />
-            <span className="min-w-0">
-              <span className={cn('block truncate font-semibold', compact ? 'text-sm' : 'text-[15px]')}>{master.name}</span>
-              <span className={cn('block text-fg-2', compact ? 'text-xs' : 'text-[13px]')}>{t(`categories.${master.category}`)}</span>
-            </span>
+      <article className={cn('group relative flex h-full flex-col', compact ? 'p-3.5' : 'p-4')}>
+        <header className={cn('flex items-start', compact ? 'gap-3' : 'gap-3.5')}>
+          <span
+            style={coverStyle(cover)}
+            className={cn(
+              'relative grid shrink-0 place-items-center overflow-hidden rounded-[10px] bg-s3 bg-cover bg-center text-white ring-1 ring-line ring-inset',
+              compact ? 'size-16' : 'size-[76px]',
+            )}
+          >
+            {cover ? (
+              cover.kind === 'VIDEO' && <PathIcon d={ICONS.video} size={18} />
+            ) : (
+              <Avatar initials={initialsOf(master.name)} color={avatarColor(master.id)} className="size-full rounded-none text-xl" />
+            )}
           </span>
-          {!compact && (
-            <span className="flex items-center gap-1.5 text-[13px] text-fg-3">
-              <PathIcon d={ICONS.pin} size={13} className="shrink-0" />
+
+          <span className="flex min-w-0 flex-1 flex-col pt-0.5">
+            <Link
+              href={ROUTES.master(master.id)}
+              className={cn(
+                'truncate font-semibold text-fg outline-none hover:text-fg',
+                // stretched link: the whole card is the hit area
+                "after:absolute after:inset-0 after:rounded-xl after:content-[''] focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-accent",
+                compact ? 'text-sm' : 'text-[15px]',
+              )}
+            >
+              {master.name}
+            </Link>
+            <span className={cn('truncate text-fg-2', compact ? 'text-xs' : 'text-[13px]')}>{t(`categories.${master.category}`)}</span>
+            <span className="mt-1 flex min-w-0 items-center gap-1 text-xs text-fg-3">
+              <PathIcon d={ICONS.pin} size={12} className="shrink-0" />
               <span className="truncate">{districtNames(master.districts)}</span>
             </span>
-          )}
-          {compact ? (
-            <span className="border-t border-line pt-2 text-[13px]">
-              <span className="text-fg-3">{t('common.priceFrom')} </span>
-              <b className="tnum font-semibold">{formatNumber(master.priceFrom)}</b>
-              <span className="text-fg-3"> {per}</span>
-            </span>
+          </span>
+
+          {action}
+        </header>
+
+        <div className={cn('flex flex-wrap items-center gap-1.5', compact ? 'mt-2.5 mb-3' : 'mt-3 mb-3.5')}>
+          {master.busy ? (
+            <Badge tone="muted">{t('masters.busy')}</Badge>
           ) : (
-            <span className="flex items-baseline justify-between gap-2 border-t border-line pt-2.5">
-              <span>
-                <span className="text-xs text-fg-3">{t('common.priceFrom')} </span>
-                <span className="tnum text-base font-semibold">{formatNumber(master.priceFrom)}</span>
-                <span className="text-xs text-fg-3"> {per}</span>
-              </span>
-              <span className="text-xs text-fg-3">{t('common.experience', { years: master.experience })}</span>
-            </span>
+            <Badge tone="ok">
+              <span aria-hidden className="size-1.5 animate-pulse-ok rounded-full bg-ok" />
+              {t('masters.available')}
+            </Badge>
           )}
-        </span>
-      </Link>
+          <Badge tone="neutral">{t('common.experience', { years: master.experience })}</Badge>
+        </div>
+
+        <ul className={cn('m-0 flex list-none flex-col border-t border-line p-0', compact ? 'gap-1.5 pt-2.5' : 'gap-2 pt-3')}>
+          {rows.map((service) => (
+            <li key={service.id} className="flex items-baseline gap-2 text-[13px] leading-5">
+              <span className="min-w-0 truncate text-fg-2">{service.title}</span>
+              <span aria-hidden className="min-w-4 flex-1 translate-y-[-4px] border-b border-dotted border-line-2" />
+              <Price value={service.price} unit={service.unit} size="sm" className="text-[13px]" />
+            </li>
+          ))}
+        </ul>
+      </article>
     </MagicCard>
   );
 }

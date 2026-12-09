@@ -288,6 +288,8 @@ export const uz = {
     lead: 'Ko‘rish bepul. Telefon raqamini olish uchun kiring.',
     empty: 'Bu bo‘yicha usta topilmadi. Boshqa tuman yoki ish turini tanlang.',
     busy: 'Band',
+    available: 'Hozir bo‘sh',
+    basePrice: 'Ish narxi',
   },
   master: {
     back: 'Ustalar',

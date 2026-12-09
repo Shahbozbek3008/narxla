@@ -289,6 +289,8 @@ export const en: Messages = {
     lead: 'Browsing is free. Sign in to get phone numbers.',
     empty: 'No craftsmen found. Try another district or job type.',
     busy: 'Busy',
+    available: 'Available now',
+    basePrice: 'Work price',
   },
   master: {
     back: 'Craftsmen',

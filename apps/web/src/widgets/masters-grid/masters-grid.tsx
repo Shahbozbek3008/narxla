@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
 import { Link } from '@/i18n/navigation';
 import { MasterCard } from '@/entities/master/master-card';
+import { MasterCallButton } from '@/features/contact-master/master-call-button';
 import { loadMastersAction } from '@/server/actions/misc';
 import { activeFilterCount } from '@/shared/filters';
 import { ROUTES } from '@/shared/routes';
@@ -53,7 +54,7 @@ export function MastersGrid({ initial, query }: MastersGridProps) {
       <div className="mt-5 grid grid-cols-[repeat(auto-fill,minmax(min(100%,290px),1fr))] gap-3 md:gap-4">
         {items.map((master, index) => (
           <BlurFade key={master.id} inView delay={staggerDelay(index % PAGE_STAGGER)}>
-            <MasterCard master={master} />
+            <MasterCard master={master} action={<MasterCallButton masterId={master.id} name={master.name} />} />
           </BlurFade>
         ))}
       </div>

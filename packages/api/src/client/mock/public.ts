@@ -57,6 +57,7 @@ export function createMockPublicApi(token: string | null): PublicApi {
     districts: row.districts,
     busy: row.busy,
     thumbs: row.media.slice(0, 3),
+    services: row.services.slice(0, 3),
   });
 
   const jobSummary = (row: JobRow, exact: boolean): JobSummary => ({

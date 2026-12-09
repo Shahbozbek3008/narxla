@@ -23,22 +23,27 @@ function FiltersSkeleton({ count }: { count: number }) {
 
 function MasterCardSkeleton() {
   return (
-    <div className="overflow-hidden rounded-xl border border-line bg-s1">
-      <div className="grid grid-cols-3 gap-0.5">
-        {range(3).map((index) => (
-          <Skeleton key={index} className="aspect-square rounded-none" />
-        ))}
-      </div>
-      <div className="flex flex-col gap-3 p-4">
-        <div className="flex items-center gap-3">
-          <Skeleton className="size-10 rounded-full" />
-          <div className="flex-1">
-            <Skeleton className="h-4 w-2/3" />
-            <Skeleton className="mt-2 h-3 w-1/3" />
-          </div>
+    <div className="rounded-xl border border-line bg-s1 p-4">
+      <div className="flex items-start gap-3.5">
+        <Skeleton className="size-[76px] rounded-[10px]" />
+        <div className="flex-1 pt-1">
+          <Skeleton className="h-4 w-3/5" />
+          <Skeleton className="mt-2 h-3 w-2/5" />
+          <Skeleton className="mt-2.5 h-3 w-1/2" />
         </div>
-        <Skeleton className="h-3 w-1/2" />
-        <Skeleton className="h-5 w-full" />
+        <Skeleton className="size-11 rounded-full" />
+      </div>
+      <div className="mt-3 mb-3.5 flex gap-1.5">
+        <Skeleton className="h-[22px] w-20 rounded-[5px]" />
+        <Skeleton className="h-[22px] w-24 rounded-[5px]" />
+      </div>
+      <div className="flex flex-col gap-2.5 border-t border-line pt-3">
+        {range(3).map((index) => (
+          <div key={index} className="flex justify-between gap-6">
+            <Skeleton className="h-3 flex-1" />
+            <Skeleton className="h-3 w-24" />
+          </div>
+        ))}
       </div>
     </div>
   );

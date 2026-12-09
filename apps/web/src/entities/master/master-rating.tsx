@@ -22,9 +22,9 @@ export function MasterRating({ rating, size = 'md', className }: MasterRatingPro
 
   if (!rating || rating.count === 0) {
     return (
-      <span className={cn('flex items-center gap-1.5 text-fg-3', style.text, className)}>
-        <RatingStars value={0} size={style.stars} />
-        {t('noReviews')}
+      <span className={cn('flex min-w-0 items-center gap-1.5 text-fg-3', style.text, className)}>
+        <RatingStars value={0} size={style.stars} className="shrink-0" />
+        <span className="truncate">{t('noReviews')}</span>
       </span>
     );
   }
@@ -33,8 +33,8 @@ export function MasterRating({ rating, size = 'md', className }: MasterRatingPro
   const average = formatRating(rating.average, locale !== 'en');
   const reviews = t('reviews', { count: rating.count });
   return (
-    <span role="img" aria-label={`${t('ratingLabel', { rating: average })}, ${reviews}`} className={cn('flex items-center gap-1.5', style.text, className)}>
-      <RatingStars value={rating.average} size={style.stars} />
+    <span role="img" aria-label={`${t('ratingLabel', { rating: average })}, ${reviews}`} className={cn('flex min-w-0 items-center gap-1.5', style.text, className)}>
+      <RatingStars value={rating.average} size={style.stars} className="shrink-0" />
       <span className={cn('tnum text-fg', style.value)}>{average}</span>
       <span className="truncate text-fg-3">({reviews})</span>
     </span>

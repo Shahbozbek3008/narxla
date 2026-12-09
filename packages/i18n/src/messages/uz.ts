@@ -290,6 +290,9 @@ export const uz = {
     busy: 'Band',
     available: 'Hozir bo‘sh',
     basePrice: 'Ish narxi',
+    reviews: '{count} ta sharh',
+    noReviews: 'Hali sharh yo‘q',
+    ratingLabel: 'Reyting: 5 dan {rating}',
   },
   master: {
     back: 'Ustalar',

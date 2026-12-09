@@ -1,4 +1,4 @@
-import type { Category, GeoPoint, JobStatus, Media, ModStatus, PriceUnit, Rejection, ReportReason, ReportStatus, ReportTarget, Role } from '../../model';
+import type { Category, GeoPoint, JobStatus, Media, ModStatus, PriceUnit, Rating, Rejection, ReportReason, ReportStatus, ReportTarget, Role } from '../../model';
 
 const PHOTOS: Record<Category | 'GENERAL', string[]> = {
   TILING: ['1584622650111-993a426fbf0a', '1552321554-5fefe8c9ef14', '1600566752355-35792bedcfea', '1620626011761-996317b8d101', '1507652313519-d4e9174996dd', '1564540586988-aa4e53c3d799'],
@@ -48,6 +48,7 @@ export type MasterRow = {
   rejection: Rejection | null;
   media: Media[];
   services: { id: string; title: string; price: number; unit: PriceUnit }[];
+  rating: Rating | null;
 };
 
 export type JobRow = {
@@ -103,6 +104,14 @@ export function seedDatabase() {
     { id: 'u-spam', phone: '+998990000001', name: 'Spam akkaunt', role: 'USER', status: 'BLOCKED', createdAt: ago(3 * DAY) },
   ];
 
+  // Demo review aggregates; a master with no reviews yet has `null`.
+  const ratings: Record<string, Rating> = {
+    'u-master-1': { average: 4.9, count: 27 },
+    'u-master-2': { average: 4.7, count: 14 },
+    'u-master-4': { average: 4.8, count: 41 },
+    'u-master-5': { average: 3.9, count: 6 },
+  };
+
   const master = (
     userId: string,
     category: Category,
@@ -130,6 +139,7 @@ export function seedDatabase() {
     rejection: null,
     media: buildMedia(userId, category, photos, videos),
     services: services.map(([title, price, unit], index) => ({ id: `${userId}-s${index}`, title, price, unit })),
+    rating: ratings[userId] ?? null,
   });
 
   const masters: MasterRow[] = [

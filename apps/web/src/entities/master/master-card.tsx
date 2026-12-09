@@ -1,6 +1,6 @@
-import { avatarColor, initialsOf, type MasterSummary, type Service } from '@e-master/api';
-import { Avatar, Badge, cn, MagicCard, PathIcon } from '@e-master/ui';
-import { useTranslations } from 'next-intl';
+import { avatarColor, formatRating, initialsOf, type MasterSummary, type Rating, type Service } from '@e-master/api';
+import { Avatar, Badge, cn, MagicCard, PathIcon, RatingStars } from '@e-master/ui';
+import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { Link } from '@/i18n/navigation';
 import { ICONS } from '@/shared/icons';
@@ -8,6 +8,30 @@ import { coverStyle } from '@/shared/media';
 import { Price } from '@/shared/price';
 import { ROUTES } from '@/shared/routes';
 import { useDistrictNames } from '@/shared/use-district-names';
+
+/** Stars + average + review count; a master without reviews yet gets a quiet placeholder. */
+function RatingLine({ rating, compact }: { rating: Rating | null; compact: boolean }) {
+  const t = useTranslations('masters');
+  const locale = useLocale();
+
+  if (!rating || rating.count === 0) {
+    return (
+      <span className="my-0.5 flex items-center gap-1.5 text-xs text-fg-3">
+        <RatingStars value={0} size={compact ? 11 : 12} />
+        {t('noReviews')}
+      </span>
+    );
+  }
+
+  const average = formatRating(rating.average, locale !== 'en');
+  return (
+    <span className="my-0.5 flex items-center gap-1.5 text-xs" role="img" aria-label={`${t('ratingLabel', { rating: average })}, ${t('reviews', { count: rating.count })}`}>
+      <RatingStars value={rating.average} size={compact ? 11 : 12} />
+      <span className="tnum font-semibold text-fg">{average}</span>
+      <span className="truncate text-fg-3">({t('reviews', { count: rating.count })})</span>
+    </span>
+  );
+}
 
 type MasterCardProps = {
   master: MasterSummary;
@@ -65,6 +89,7 @@ export function MasterCard({ master, compact = false, action }: MasterCardProps)
             >
               {master.name}
             </Link>
+            {master.rating !== undefined && <RatingLine rating={master.rating} compact={compact} />}
             <span className={cn('truncate text-fg-2', compact ? 'text-xs' : 'text-[13px]')}>{t(`categories.${master.category}`)}</span>
             <span className="mt-1 flex min-w-0 items-center gap-1 text-xs text-fg-3">
               <PathIcon d={ICONS.pin} size={12} className="shrink-0" />

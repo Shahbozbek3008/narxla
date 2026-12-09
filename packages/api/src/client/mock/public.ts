@@ -58,6 +58,7 @@ export function createMockPublicApi(token: string | null): PublicApi {
     busy: row.busy,
     thumbs: row.media.slice(0, 3),
     services: row.services.slice(0, 3),
+    rating: row.rating,
   });
 
   const jobSummary = (row: JobRow, exact: boolean): JobSummary => ({
@@ -280,6 +281,7 @@ export function createMockPublicApi(token: string | null): PublicApi {
           rejection: null,
           media,
           services: row?.services ?? [],
+          rating: row?.rating ?? null,
         };
         if (row) Object.assign(row, next);
         else db.masters.push(next);

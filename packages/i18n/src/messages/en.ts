@@ -291,6 +291,9 @@ export const en: Messages = {
     busy: 'Busy',
     available: 'Available now',
     basePrice: 'Work price',
+    reviews: '{count, plural, one {# review} other {# reviews}}',
+    noReviews: 'No reviews yet',
+    ratingLabel: 'Rated {rating} out of 5',
   },
   master: {
     back: 'Craftsmen',

@@ -24,7 +24,9 @@ export type Media = {
 
 export type Service = { id: string; title: string; price: number; unit: PriceUnit };
 
-export type Contact = { phone: string; telegram: string | null };
+export type Rating = { average: number; count: number };
+
+export type Contact ={ phone: string; telegram: string | null };
 
 export type MasterSummary = {
   id: string;
@@ -38,6 +40,8 @@ export type MasterSummary = {
   thumbs: Media[];
   /** First few services for the catalog card (up to 3). Optional until every backend returns it. */
   services?: Service[];
+  /** Review aggregate; `null` = no reviews yet. Optional until every backend returns it. */
+  rating?: Rating | null;
 };
 
 export type MasterDetail = MasterSummary & {

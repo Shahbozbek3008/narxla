@@ -27,7 +27,6 @@ export function MasterCallButton({
   const label = `${t("call")} — ${name}`;
   const classes = cn(
     buttonVariants({ variant: "glow" }),
-    // sits above the card's stretched link
     "relative z-10 rounded-full p-0 hover:scale-[1.04] focus-visible:outline-offset-3",
     size === "md" ? "size-11" : "size-10",
     className,

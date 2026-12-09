@@ -2,6 +2,15 @@ const NBSP = ' ';
 
 export const formatNumber = (value: number) => Math.round(value).toString().replace(/\B(?=(\d{3})+(?!\d))/g, NBSP);
 
+/**
+ * One-decimal rating ("4,9" / "4.9"). Deliberately not Intl: Node's and the browser's ICU data
+ * disagree on some locales (uz), which breaks hydration.
+ */
+export const formatRating = (value: number, decimalComma: boolean) => {
+  const text = (Math.round(value * 10) / 10).toFixed(1);
+  return decimalComma ? text.replace('.', ',') : text;
+};
+
 export const MASKED_PHONE = '+998 •• ••• •• ••';
 
 export function formatPhone(phone: string) {

@@ -44,3 +44,4 @@ export { Spinner } from './components/spinner';
 export { LocaleMenu } from './components/locale-menu';
 export { Preloader } from './components/preloader';
 export { PRELOADER_COOKIE } from './lib/preloader';
+export { RatingStars } from './components/rating-stars';

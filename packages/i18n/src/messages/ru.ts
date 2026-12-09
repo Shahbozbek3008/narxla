@@ -291,6 +291,9 @@ export const ru: Messages = {
     busy: 'Занят',
     available: 'Свободен',
     basePrice: 'Стоимость работ',
+    reviews: '{count, plural, one {# отзыв} few {# отзыва} many {# отзывов} other {# отзыва}}',
+    noReviews: 'Пока нет отзывов',
+    ratingLabel: 'Рейтинг {rating} из 5',
   },
   master: {
     back: 'Мастера',

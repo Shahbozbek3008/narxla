@@ -53,7 +53,7 @@ const ITEM_VARIANTS: Record<TextAnimateVariant, Variants> = {
 
 const split = (text: string, by: TextAnimateBy) => {
   if (by === 'word') return text.split(/(\s+)/);
-  if (by === 'character') return text.split('');
+  if (by === 'character') return text.replace(/\s+/g, '').split('');
   if (by === 'line') return text.split('\n');
   return [text];
 };
@@ -73,6 +73,8 @@ export function TextAnimate({
 }: TextAnimateProps) {
   const Component = m[as] as typeof m.p;
   const segments = split(children, by);
+  const words = children.split(/(\s+)/);
+  const variants = ITEM_VARIANTS[animation];
   const container: Variants = {
     hidden: { opacity: 1 },
     show: { opacity: 1, transition: { delayChildren: delay, staggerChildren: duration / segments.length } },
@@ -90,16 +92,30 @@ export function TextAnimate({
       {...props}
     >
       <span className="sr-only">{children}</span>
-      {segments.map((segment, index) => (
-        <m.span
-          key={`${by}-${index}`}
-          aria-hidden
-          variants={ITEM_VARIANTS[animation]}
-          className={cn(by === 'line' ? 'block' : 'inline-block whitespace-pre', segmentClassName)}
-        >
-          {segment}
-        </m.span>
-      ))}
+      {by === 'character'
+        ? words.map((word, wordIndex) =>
+            /^\s+$/.test(word) ? (
+              word
+            ) : (
+              <span key={`word-${wordIndex}`} aria-hidden className="inline-block whitespace-nowrap">
+                {[...word].map((character, index) => (
+                  <m.span key={index} variants={variants} className={cn('inline-block', segmentClassName)}>
+                    {character}
+                  </m.span>
+                ))}
+              </span>
+            ),
+          )
+        : segments.map((segment, index) => (
+            <m.span
+              key={`${by}-${index}`}
+              aria-hidden
+              variants={variants}
+              className={cn(by === 'line' ? 'block' : 'inline-block whitespace-pre', segmentClassName)}
+            >
+              {segment}
+            </m.span>
+          ))}
     </Component>
   );
 }

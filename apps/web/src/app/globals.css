@@ -56,3 +56,17 @@ body {
 .leaflet-control-attribution a {
   color: var(--fg-2) !important;
 }
+
+html .bprogress .bar {
+  top: 51px;
+}
+
+html .bprogress .peg {
+  display: none;
+}
+
+@media (min-width: 820px) {
+  html .bprogress .bar {
+    top: 59px;
+  }
+}

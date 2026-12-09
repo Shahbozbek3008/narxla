@@ -15,7 +15,7 @@ export function AuthUrlTrigger() {
 
   useEffect(() => {
     if (!requested) return;
-    router.replace(pathname, { scroll: false });
+    router.replace(pathname, { scroll: false, showProgress: false });
     if (!viewer) openAuth({ next: next?.startsWith('/') ? next : undefined });
   }, [requested, next, viewer, pathname, router, openAuth]);
 

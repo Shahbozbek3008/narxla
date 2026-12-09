@@ -11,6 +11,7 @@
     "lint": "eslint ."
   },
   "dependencies": {
+    "@bprogress/next": "^3.2.12",
     "@e-master/api": "*",
     "@e-master/i18n": "*",
     "@e-master/ui": "*",

@@ -82,11 +82,11 @@ export function HomeHero() {
       </BlurFade>
       <TextAnimate
         as="h1"
-        by="word"
-        animation="blurInUp"
+        by="character"
+        animation="blurIn"
         startOnView={false}
         delay={staggerDelay(1)}
-        duration={0.6}
+        duration={0.9}
         className="relative mx-auto mt-5 mb-0 max-w-[800px] font-display text-[clamp(36px,6.4vw,68px)] leading-[1.02] font-semibold tracking-[-0.05em] text-balance"
       >
         {t('home.title')}

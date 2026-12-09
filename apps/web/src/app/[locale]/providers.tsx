@@ -1,5 +1,6 @@
 'use client';
 
+import { ProgressProvider } from '@bprogress/next/app';
 import type { SessionUser } from '@e-master/api';
 import { MotionProvider, Toaster, UiTextProvider } from '@e-master/ui';
 import { useTranslations } from 'next-intl';
@@ -24,17 +25,19 @@ function UiTextBridge({ children }: { children: ReactNode }) {
 
 export function Providers({ viewer, children }: { viewer: SessionUser | null; children: ReactNode }) {
   return (
-    <MotionProvider>
-      <UiTextBridge>
-        <AuthProvider viewer={viewer}>
-          {children}
-          <AuthDialog />
-          <Suspense>
-            <AuthUrlTrigger />
-          </Suspense>
-          <Toaster />
-        </AuthProvider>
-      </UiTextBridge>
-    </MotionProvider>
+    <ProgressProvider color="var(--accent)" height="2px" options={{ showSpinner: false }} delay={120} shallowRouting>
+      <MotionProvider>
+        <UiTextBridge>
+          <AuthProvider viewer={viewer}>
+            {children}
+            <AuthDialog />
+            <Suspense>
+              <AuthUrlTrigger />
+            </Suspense>
+            <Toaster />
+          </AuthProvider>
+        </UiTextBridge>
+      </MotionProvider>
+    </ProgressProvider>
   );
 }

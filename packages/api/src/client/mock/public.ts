@@ -1,55 +1,99 @@
-import { ALL_DISTRICTS, CATEGORIES, JOB_LIFETIME_DAYS, nearestDistrict } from '../../dicts';
-import { approximatePoint } from '../../geo';
-import type { CatalogPage, Category, JobDetail, JobSummary, MasterDetail, MasterSummary, MyJob, MyMasterProfile, Page, SessionUser } from '../../model';
-import type { PublicApi } from '../contract';
-import { ApiError } from '../contract';
-import { buildMedia, type JobRow, type MasterRow, type UserRow } from './fixtures';
-import { database, delay, nextId, sessions, uploads } from './store';
+import {
+  ALL_DISTRICTS,
+  CATEGORIES,
+  JOB_LIFETIME_DAYS,
+  nearestDistrict,
+} from "../../dicts";
+import { approximatePoint } from "../../geo";
+import type {
+  CatalogPage,
+  Category,
+  JobDetail,
+  JobSummary,
+  MasterDetail,
+  MasterSummary,
+  MyJob,
+  MyMasterProfile,
+  Page,
+  SessionUser,
+} from "../../model";
+import type { PublicApi } from "../contract";
+import { ApiError } from "../contract";
+import {
+  buildMedia,
+  type JobRow,
+  type MasterRow,
+  type UserRow,
+} from "./fixtures";
+import { database, delay, nextId, sessions, uploads } from "./store";
 
-const PAGE_SIZE = 20;
+const PAGE_SIZE = 3;
 const DAY = 86_400_000;
 const CODE_PATTERN = /^\d{6}$/;
 const RESEND_SECONDS = 60;
 
-const toSession = (user: UserRow): SessionUser => ({ id: user.id, phone: user.phone, name: user.name, role: user.role });
+const toSession = (user: UserRow): SessionUser => ({
+  id: user.id,
+  phone: user.phone,
+  name: user.name,
+  role: user.role,
+});
 
 function paginate<T>(items: T[], cursor?: string): Page<T> {
   const start = cursor ? Number(cursor) : 0;
   const slice = items.slice(start, start + PAGE_SIZE);
   const next = start + PAGE_SIZE;
-  return { items: slice, nextCursor: next < items.length ? String(next) : null, total: items.length };
+  return {
+    items: slice,
+    nextCursor: next < items.length ? String(next) : null,
+    total: items.length,
+  };
 }
 
-function catalog<R extends { category: Category }, T>(rows: R[], category: Category | undefined, map: (row: R) => T, cursor?: string): CatalogPage<T> {
-  const categoryCounts = Object.fromEntries(CATEGORIES.map((category) => [category, rows.filter((row) => row.category === category).length])) as Record<Category, number>;
-  const filtered = category ? rows.filter((row) => row.category === category) : rows;
+function catalog<R extends { category: Category }, T>(
+  rows: R[],
+  category: Category | undefined,
+  map: (row: R) => T,
+  cursor?: string,
+): CatalogPage<T> {
+  const categoryCounts = Object.fromEntries(
+    CATEGORIES.map((category) => [
+      category,
+      rows.filter((row) => row.category === category).length,
+    ]),
+  ) as Record<Category, number>;
+  const filtered = category
+    ? rows.filter((row) => row.category === category)
+    : rows;
   return { ...paginate(filtered.map(map), cursor), categoryCounts };
 }
 
 const shortName = (name: string | null) => {
-  const [first, last] = (name ?? '').split(' ');
-  return first ? `${first}${last ? ` ${last[0]}.` : ''}` : null;
+  const [first, last] = (name ?? "").split(" ");
+  return first ? `${first}${last ? ` ${last[0]}.` : ""}` : null;
 };
 
-const fullPhone = (digits: string) => `+998${digits.replace(/\D/g, '').slice(-9)}`;
+const fullPhone = (digits: string) =>
+  `+998${digits.replace(/\D/g, "").slice(-9)}`;
 
 export function createMockPublicApi(token: string | null): PublicApi {
   const db = database();
   const viewer = () => {
     const id = token ? sessions().get(token) : undefined;
     const user = id ? db.users.find((item) => item.id === id) : undefined;
-    return user && user.status !== 'BLOCKED' ? user : null;
+    return user && user.status !== "BLOCKED" ? user : null;
   };
   const requireViewer = () => {
     const user = viewer();
-    if (!user) throw new ApiError(401, 'UNAUTHENTICATED', 'Authentication required');
+    if (!user)
+      throw new ApiError(401, "UNAUTHENTICATED", "Authentication required");
     return user;
   };
   const userOf = (id: string) => db.users.find((item) => item.id === id)!;
 
   const masterSummary = (row: MasterRow): MasterSummary => ({
     id: row.userId,
-    name: userOf(row.userId).name ?? '',
+    name: userOf(row.userId).name ?? "",
     category: row.category,
     experience: row.experience,
     priceFrom: row.priceFrom,
@@ -86,7 +130,7 @@ export function createMockPublicApi(token: string | null): PublicApi {
   });
 
   const myProfile = (row: MasterRow): MyMasterProfile => ({
-    name: userOf(row.userId).name ?? '',
+    name: userOf(row.userId).name ?? "",
     experience: row.experience,
     category: row.category,
     about: row.about,
@@ -103,36 +147,57 @@ export function createMockPublicApi(token: string | null): PublicApi {
 
   const ownJob = (id: string) => {
     const user = requireViewer();
-    const row = db.jobs.find((item) => item.id === id && item.ownerId === user.id);
-    if (!row) throw new ApiError(404, 'NOT_FOUND', 'Job not found');
+    const row = db.jobs.find(
+      (item) => item.id === id && item.ownerId === user.id,
+    );
+    if (!row) throw new ApiError(404, "NOT_FOUND", "Job not found");
     return row;
   };
 
   const ownMaster = () => {
     const user = requireViewer();
-    if (user.role !== 'MASTER') throw new ApiError(403, 'FORBIDDEN', 'Masters only');
-    return { user, row: db.masters.find((item) => item.userId === user.id) ?? null };
+    if (user.role !== "MASTER")
+      throw new ApiError(403, "FORBIDDEN", "Masters only");
+    return {
+      user,
+      row: db.masters.find((item) => item.userId === user.id) ?? null,
+    };
   };
 
   return {
     auth: {
       requestOtp: async ({ phone }) => {
-        if (phone.replace(/\D/g, '').length < 9) throw new ApiError(422, 'INVALID_PHONE', 'Invalid phone number');
+        if (phone.replace(/\D/g, "").length < 9)
+          throw new ApiError(422, "INVALID_PHONE", "Invalid phone number");
         return delay({ resendIn: RESEND_SECONDS });
       },
       verifyOtp: async ({ phone, code, role }) => {
-        if (!CODE_PATTERN.test(code)) throw new ApiError(422, 'INVALID_CODE', 'Invalid code');
+        if (!CODE_PATTERN.test(code))
+          throw new ApiError(422, "INVALID_CODE", "Invalid code");
         const number = fullPhone(phone);
         let user = db.users.find((item) => item.phone === number);
-        if (user?.status === 'BLOCKED') throw new ApiError(403, 'BLOCKED', 'Account is blocked');
-        if (!user && !role) return delay({ token: null, user: null, needsRole: true });
+        if (user?.status === "BLOCKED")
+          throw new ApiError(403, "BLOCKED", "Account is blocked");
+        if (!user && !role)
+          return delay({ token: null, user: null, needsRole: true });
         if (!user) {
-          user = { id: nextId('u'), phone: number, name: null, role: role!, status: 'ACTIVE', createdAt: new Date().toISOString() };
+          user = {
+            id: nextId("u"),
+            phone: number,
+            name: null,
+            role: role!,
+            status: "ACTIVE",
+            createdAt: new Date().toISOString(),
+          };
           db.users.push(user);
         }
         const issued = crypto.randomUUID();
         sessions().set(issued, user.id);
-        return delay({ token: issued, user: toSession(user), needsRole: false });
+        return delay({
+          token: issued,
+          user: toSession(user),
+          needsRole: false,
+        });
       },
       me: async () => {
         const user = viewer();
@@ -146,16 +211,32 @@ export function createMockPublicApi(token: string | null): PublicApi {
       list: async ({ category, district, q, cursor }) => {
         const term = q?.trim().toLowerCase();
         const rows = db.masters
-          .filter((row) => row.status === 'ACTIVE' && userOf(row.userId).status === 'ACTIVE')
-          .filter((row) => !district || district === ALL_DISTRICTS || row.districts.includes(district) || row.districts.includes(ALL_DISTRICTS))
-          .filter((row) => !term || `${userOf(row.userId).name} ${row.about}`.toLowerCase().includes(term))
+          .filter(
+            (row) =>
+              row.status === "ACTIVE" && userOf(row.userId).status === "ACTIVE",
+          )
+          .filter(
+            (row) =>
+              !district ||
+              district === ALL_DISTRICTS ||
+              row.districts.includes(district) ||
+              row.districts.includes(ALL_DISTRICTS),
+          )
+          .filter(
+            (row) =>
+              !term ||
+              `${userOf(row.userId).name} ${row.about}`
+                .toLowerCase()
+                .includes(term),
+          )
           .sort((a, b) => Number(a.busy) - Number(b.busy));
         return delay(catalog(rows, category, masterSummary, cursor));
       },
       get: async (id) => {
         const row = db.masters.find((item) => item.userId === id);
         const owner = viewer();
-        if (!row || (row.status !== 'ACTIVE' && owner?.id !== id)) return delay(null);
+        if (!row || (row.status !== "ACTIVE" && owner?.id !== id))
+          return delay(null);
         const user = userOf(row.userId);
         const detail: MasterDetail = {
           ...masterSummary(row),
@@ -171,16 +252,23 @@ export function createMockPublicApi(token: string | null): PublicApi {
       list: async ({ category, district, cursor }) => {
         const exact = viewer() !== null;
         const rows = db.jobs
-          .filter((row) => row.status === 'ACTIVE')
-          .filter((row) => !district || district === ALL_DISTRICTS || row.district === district)
+          .filter((row) => row.status === "ACTIVE")
+          .filter(
+            (row) =>
+              !district ||
+              district === ALL_DISTRICTS ||
+              row.district === district,
+          )
           .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-        return delay(catalog(rows, category, (row) => jobSummary(row, exact), cursor));
+        return delay(
+          catalog(rows, category, (row) => jobSummary(row, exact), cursor),
+        );
       },
       get: async (id) => {
         const row = db.jobs.find((item) => item.id === id);
         const user = viewer();
         const isOwner = !!user && row?.ownerId === user.id;
-        if (!row || (row.status !== 'ACTIVE' && !isOwner)) return delay(null);
+        if (!row || (row.status !== "ACTIVE" && !isOwner)) return delay(null);
         const owner = userOf(row.ownerId);
         const detail: JobDetail = {
           ...jobSummary(row, !!user),
@@ -197,14 +285,20 @@ export function createMockPublicApi(token: string | null): PublicApi {
       },
       mine: async () => {
         const user = requireViewer();
-        return delay(db.jobs.filter((row) => row.ownerId === user.id).sort((a, b) => b.createdAt.localeCompare(a.createdAt)).map(myJob));
+        return delay(
+          db.jobs
+            .filter((row) => row.ownerId === user.id)
+            .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+            .map(myJob),
+        );
       },
       create: async (input) => {
         const user = requireViewer();
-        if (user.role !== 'USER') throw new ApiError(403, 'FORBIDDEN', 'Masters cannot post jobs');
+        if (user.role !== "USER")
+          throw new ApiError(403, "FORBIDDEN", "Masters cannot post jobs");
         const now = Date.now();
         const row: JobRow = {
-          id: nextId('j'),
+          id: nextId("j"),
           ownerId: user.id,
           category: input.category,
           title: input.title,
@@ -215,7 +309,7 @@ export function createMockPublicApi(token: string | null): PublicApi {
           district: nearestDistrict(input.location).slug,
           address: input.address,
           location: input.location,
-          status: 'PENDING',
+          status: "PENDING",
           rejection: null,
           media: input.mediaIds.flatMap((id) => uploads().get(id) ?? []),
           createdAt: new Date(now).toISOString(),
@@ -226,7 +320,12 @@ export function createMockPublicApi(token: string | null): PublicApi {
       },
       update: async (id, input) => {
         const row = ownJob(id);
-        const media = input.mediaIds.flatMap((mediaId) => row.media.find((item) => item.id === mediaId) ?? uploads().get(mediaId) ?? []);
+        const media = input.mediaIds.flatMap(
+          (mediaId) =>
+            row.media.find((item) => item.id === mediaId) ??
+            uploads().get(mediaId) ??
+            [],
+        );
         Object.assign(row, {
           category: input.category,
           title: input.title,
@@ -236,20 +335,23 @@ export function createMockPublicApi(token: string | null): PublicApi {
           location: input.location,
           district: nearestDistrict(input.location).slug,
           media,
-          status: 'PENDING',
+          status: "PENDING",
           rejection: null,
         });
         return delay(myJob(row));
       },
       close: async (id) => {
         const row = ownJob(id);
-        row.status = 'CLOSED';
+        row.status = "CLOSED";
         return delay(myJob(row));
       },
       extend: async (id) => {
         const row = ownJob(id);
-        row.expiresAt = new Date(Math.max(Date.now(), new Date(row.expiresAt).getTime()) + JOB_LIFETIME_DAYS * DAY).toISOString();
-        if (row.status === 'EXPIRED') row.status = 'ACTIVE';
+        row.expiresAt = new Date(
+          Math.max(Date.now(), new Date(row.expiresAt).getTime()) +
+            JOB_LIFETIME_DAYS * DAY,
+        ).toISOString();
+        if (row.status === "EXPIRED") row.status = "ACTIVE";
         return delay(myJob(row));
       },
       remove: async (id) => {
@@ -266,7 +368,12 @@ export function createMockPublicApi(token: string | null): PublicApi {
       save: async (input) => {
         const { user, row } = ownMaster();
         user.name = input.name;
-        const media = input.mediaIds.flatMap((id) => row?.media.find((item) => item.id === id) ?? uploads().get(id) ?? []);
+        const media = input.mediaIds.flatMap(
+          (id) =>
+            row?.media.find((item) => item.id === id) ??
+            uploads().get(id) ??
+            [],
+        );
         const next: MasterRow = {
           userId: user.id,
           category: input.category,
@@ -277,7 +384,7 @@ export function createMockPublicApi(token: string | null): PublicApi {
           about: input.about,
           districts: input.districts,
           busy: row?.busy ?? false,
-          status: !row || row.status === 'REJECTED' ? 'PENDING' : row.status,
+          status: !row || row.status === "REJECTED" ? "PENDING" : row.status,
           rejection: null,
           media,
           services: row?.services ?? [],
@@ -289,7 +396,8 @@ export function createMockPublicApi(token: string | null): PublicApi {
       },
       setBusy: async (busy) => {
         const { row } = ownMaster();
-        if (!row) throw new ApiError(404, 'NOT_FOUND', 'Profile is not filled yet');
+        if (!row)
+          throw new ApiError(404, "NOT_FOUND", "Profile is not filled yet");
         row.busy = busy;
         return delay(myProfile(row));
       },
@@ -301,17 +409,28 @@ export function createMockPublicApi(token: string | null): PublicApi {
     },
     uploads: {
       presign: async ({ kind }) => {
-        const id = nextId('media');
-        const [sample] = buildMedia(id, 'GENERAL', kind === 'VIDEO' ? 2 : 1, kind === 'VIDEO' ? 1 : 0).slice(kind === 'VIDEO' ? 2 : 0);
+        const id = nextId("media");
+        const [sample] = buildMedia(
+          id,
+          "GENERAL",
+          kind === "VIDEO" ? 2 : 1,
+          kind === "VIDEO" ? 1 : 0,
+        ).slice(kind === "VIDEO" ? 2 : 0);
         const media = { ...sample!, id };
         uploads().set(id, media);
-        return delay({ uploadUrl: '', media });
+        return delay({ uploadUrl: "", media });
       },
     },
     reports: {
       create: async (input) => {
         const user = requireViewer();
-        database().reports.unshift({ id: nextId('r'), reporterId: user.id, status: 'OPEN', createdAt: new Date().toISOString(), ...input });
+        database().reports.unshift({
+          id: nextId("r"),
+          reporterId: user.id,
+          status: "OPEN",
+          createdAt: new Date().toISOString(),
+          ...input,
+        });
         return delay(undefined);
       },
     },

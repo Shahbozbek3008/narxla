@@ -20,6 +20,9 @@ export const uz = {
     previous: 'Oldingi',
     next: 'Keyingi',
     gallery: 'Rasmlar',
+    preloader: {
+      label: 'Sahifa yuklanmoqda',
+    },
   },
   common: {
     brand: 'e-master',

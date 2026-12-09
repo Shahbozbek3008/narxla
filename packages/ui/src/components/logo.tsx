@@ -12,6 +12,7 @@ export function LogoMark({ size = 26, className }: { size?: number; className?: 
   return (
     <span
       aria-hidden
+      data-logo-mark
       style={{ width: size, height: size, borderRadius: Math.round(size * 0.27) }}
       className={cn('grid shrink-0 place-items-center bg-accent', className)}
     >

@@ -22,6 +22,9 @@ export const ru: Messages = {
     previous: 'Назад',
     next: 'Вперёд',
     gallery: 'Фотографии',
+    preloader: {
+      label: 'Загрузка страницы',
+    },
   },
   common: {
     brand: 'e-master',

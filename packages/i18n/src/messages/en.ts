@@ -22,6 +22,9 @@ export const en: Messages = {
     previous: 'Previous',
     next: 'Next',
     gallery: 'Photos',
+    preloader: {
+      label: 'Loading page',
+    },
   },
   common: {
     brand: 'e-master',

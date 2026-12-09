@@ -42,3 +42,4 @@ export { COLLAPSE_EXIT, EASE_OUT } from './lib/motion-presets';
 export { useDocumentTheme } from './hooks/use-document-theme';
 export { Spinner } from './components/spinner';
 export { LocaleMenu } from './components/locale-menu';
+export { Preloader } from './components/preloader';

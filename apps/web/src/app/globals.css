@@ -59,6 +59,7 @@ body {
 
 html .bprogress .bar {
   top: 51px;
+  box-shadow: 0 0 10px var(--accent), 0 0 4px var(--glow);
 }
 
 html .bprogress .peg {

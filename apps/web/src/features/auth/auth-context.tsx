@@ -10,26 +10,28 @@ import {
   type ReactNode,
 } from "react";
 
+interface AuthProviderProps {
+  viewer: SessionUser | null;
+  children: ReactNode;
+}
+
 export type SignUpRole = Exclude<Role, "ADMIN">;
 
-export type AuthIntent = { next?: string; role?: SignUpRole };
+export interface AuthIntent {
+  next?: string;
+  role?: SignUpRole;
+}
 
-type AuthContextValue = {
+interface AuthContextValue {
   viewer: SessionUser | null;
   intent: AuthIntent | null;
   openAuth: (intent?: AuthIntent) => void;
   closeAuth: () => void;
-};
+}
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-export function AuthProvider({
-  viewer,
-  children,
-}: {
-  viewer: SessionUser | null;
-  children: ReactNode;
-}) {
+export function AuthProvider({ viewer, children }: AuthProviderProps) {
   const [intent, setIntent] = useState<AuthIntent | null>(null);
   const openAuth = useCallback((next: AuthIntent = {}) => setIntent(next), []);
   const closeAuth = useCallback(() => setIntent(null), []);

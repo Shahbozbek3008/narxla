@@ -57,6 +57,7 @@ export const en: Messages = {
     jobs: 'Job listings',
     jobsShort: 'Jobs',
     postJob: 'Post a job',
+    postJobShort: 'Post job',
     profile: 'Profile',
     signIn: 'Sign in',
   },

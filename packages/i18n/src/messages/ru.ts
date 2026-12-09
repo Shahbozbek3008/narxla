@@ -57,6 +57,7 @@ export const ru: Messages = {
     jobs: 'Заказы',
     jobsShort: 'Заказы',
     postJob: 'Разместить заказ',
+    postJobShort: 'Новый заказ',
     profile: 'Профиль',
     signIn: 'Войти',
   },

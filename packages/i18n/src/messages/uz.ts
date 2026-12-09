@@ -55,6 +55,7 @@ export const uz = {
     jobs: 'Ish e’lonlari',
     jobsShort: 'E’lonlar',
     postJob: 'E’lon berish',
+    postJobShort: 'E’lon berish',
     profile: 'Profil',
     signIn: 'Kirish',
   },

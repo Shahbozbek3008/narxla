@@ -27,7 +27,7 @@ import {
 } from "./fixtures";
 import { database, delay, nextId, sessions, uploads } from "./store";
 
-const PAGE_SIZE = 3;
+const PAGE_SIZE = 20;
 const DAY = 86_400_000;
 const CODE_PATTERN = /^\d{6}$/;
 const RESEND_SECONDS = 60;

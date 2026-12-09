@@ -1,7 +1,7 @@
 'use client';
 
 import { CATEGORIES, CATEGORY_ICONS, formatPhone, type JobDetail } from '@e-master/api';
-import { BlurFade, Button, Form, FormChoiceGroup, FormInput, FormTextarea, Input, notify, PathIcon } from '@e-master/ui';
+import { BlurFade, Button, Form, FormChoiceGroup, FormInput, FormTextarea, Input, notify, PathIcon, ShimmerButton } from '@e-master/ui';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslations } from 'next-intl';
 import { useMemo, useTransition } from 'react';
@@ -135,9 +135,16 @@ export function JobForm({ phone, job }: JobFormProps) {
               {summary}
             </span>
           )}
-          <Button type="submit" variant="glow" size="lg" loading={pending} className="h-12 w-full px-[22px] md:w-auto">
-            {editing ? t('postJob.saveChanges') : t('postJob.submit')}
-          </Button>
+          {/* Publishing is the page's one conversion goal → hero CTA; saving an edit is a routine action. */}
+          {editing ? (
+            <Button type="submit" variant="glow" size="lg" loading={pending} className="h-12 w-full px-[22px] md:w-auto">
+              {t('postJob.saveChanges')}
+            </Button>
+          ) : (
+            <ShimmerButton type="submit" loading={pending} className="h-12 w-full px-[22px] py-0 text-[15px] md:w-auto">
+              {t('postJob.submit')}
+            </ShimmerButton>
+          )}
         </div>
       </Form>
     </BlurFade>

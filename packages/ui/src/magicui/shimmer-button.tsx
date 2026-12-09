@@ -1,6 +1,6 @@
 import { Slot } from 'radix-ui';
 import { cloneElement, isValidElement, type ComponentProps, type CSSProperties, type ReactElement, type ReactNode } from 'react';
-import { HoverFill, HoverLabel } from '../components/button-hover';
+import { Spinner } from '../components/spinner';
 import { cn } from '../lib/cn';
 
 type ShimmerButtonProps = ComponentProps<'button'> & {
@@ -10,6 +10,8 @@ type ShimmerButtonProps = ComponentProps<'button'> & {
   shimmerDuration?: string;
   borderRadius?: string;
   background?: string;
+  /** Same contract as Button: disables the button and swaps the label for a spinner (width kept). */
+  loading?: boolean;
 };
 
 export function ShimmerButton({
@@ -19,7 +21,9 @@ export function ShimmerButton({
   shimmerDuration = '3s',
   borderRadius = '10px',
   background = 'var(--accent)',
+  loading = false,
   type = 'button',
+  disabled,
   className,
   style,
   children,
@@ -28,8 +32,6 @@ export function ShimmerButton({
   const slotted = asChild && isValidElement(children);
   const Component = slotted ? Slot.Root : 'button';
 
-  // Same interactive hover as Button: contrast flood (white on dark, ink on light) under the label.
-  // -z-10 sits above the shimmer (-z-30) and the inner background (-z-20), below the label (z-1).
   const layers = (content: ReactNode) => (
     <>
       <span aria-hidden className="absolute inset-0 -z-30 overflow-visible blur-[2px] @container-[size]">
@@ -38,18 +40,25 @@ export function ShimmerButton({
         </span>
       </span>
       <span aria-hidden className="absolute inset-(--cut) -z-20 [border-radius:var(--radius)] [background:var(--shimmer-bg)]" />
-      <HoverFill className="-z-10" />
       <span
         aria-hidden
         className="absolute inset-0 size-full rounded-[inherit] shadow-[inset_0_-8px_10px_#ffffff1f] transition-all duration-300 ease-in-out group-hover/shimmer:shadow-[inset_0_-6px_10px_#ffffff3f] group-active/shimmer:shadow-[inset_0_-10px_10px_#ffffff3f]"
       />
-      <HoverLabel>{content}</HoverLabel>
+      {loading && (
+        <span className="absolute inset-0 grid place-items-center">
+          <Spinner size={17} />
+        </span>
+      )}
+      <span className={cn('relative inline-flex items-center justify-center gap-[inherit]', loading && 'invisible')}>{content}</span>
     </>
   );
 
   return (
     <Component
       type={slotted ? undefined : type}
+      disabled={slotted ? undefined : disabled || loading}
+      aria-busy={loading || undefined}
+      data-loading={loading ? '' : undefined}
       style={
         {
           '--spread': '90deg',
@@ -62,9 +71,8 @@ export function ShimmerButton({
         } as CSSProperties
       }
       className={cn(
-        'group/shimmer group/btn relative z-0 inline-flex cursor-pointer items-center justify-center gap-2 overflow-hidden [border-radius:var(--radius)] border border-white/10 px-6 py-3 font-semibold whitespace-nowrap text-on-accent [background:var(--shimmer-bg)]',
-        '[--btn-fill:var(--color-fg)] hover:text-bg focus-visible:text-bg',
-        'transform-gpu transition-[translate,color] duration-300 ease-in-out active:translate-y-px disabled:pointer-events-none disabled:opacity-45',
+        'group/shimmer relative z-0 inline-flex cursor-pointer items-center justify-center gap-2 overflow-hidden [border-radius:var(--radius)] border border-white/10 px-6 py-3 font-semibold whitespace-nowrap text-on-accent [background:var(--shimmer-bg)]',
+        'transform-gpu transition-[translate] duration-300 ease-in-out active:translate-y-px disabled:pointer-events-none disabled:not-data-loading:opacity-45 data-loading:cursor-progress',
         className,
       )}
       {...props}

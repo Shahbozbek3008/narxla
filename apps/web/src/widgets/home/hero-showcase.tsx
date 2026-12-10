@@ -14,7 +14,7 @@ import {
   type PointerEvent,
   type ReactNode,
 } from "react";
-import { JobCard } from "@/entities/job/job-card";
+import { JobRow } from "@/entities/job/job-row";
 import { MasterCard } from "@/entities/master/master-card";
 import { MasterCallButton } from "@/features/contact-master/master-call-button";
 import { coverStyle } from "@/shared/media";
@@ -97,7 +97,7 @@ export function HeroShowcase({ master, job, now }: HeroShowcaseProps) {
             delay={staggerDelay(5)}
             className="animate-float rounded-xl shadow-3 [animation-delay:-2.4s] hover:[animation-play-state:paused]"
           >
-            <JobCard job={job} now={now} />
+            <JobRow job={job} now={now} />
           </BlurFade>
         </Layer>
       )}

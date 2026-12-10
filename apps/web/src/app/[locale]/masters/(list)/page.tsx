@@ -25,7 +25,7 @@ export default async function MastersPage({ searchParams }: { searchParams: Prom
       <PageTitle>{t('title')}</PageTitle>
       <Lead>{t('lead')}</Lead>
       <CatalogTransition>
-        <CatalogFilters filters={filters} counts={page.categoryCounts} searchable />
+        <CatalogFilters filters={filters} counts={page.categoryCounts} />
         <CatalogResults>
           <MastersGrid key={JSON.stringify(query)} initial={page} query={query} />
         </CatalogResults>

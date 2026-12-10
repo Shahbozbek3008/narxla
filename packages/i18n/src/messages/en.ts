@@ -263,6 +263,8 @@ export const en: Messages = {
     searchPlaceholder: 'Name or job type',
     district: 'District',
     category: 'Job type',
+    sort: 'Sort',
+    sorts: { newest: 'Newest', 'budget-high': 'Budget: high to low', 'budget-low': 'Budget: low to high' },
   },
   masters: {
     title: 'Craftsmen',
@@ -293,9 +295,10 @@ export const en: Messages = {
   },
   jobs: {
     title: 'Job listings',
-    leadGuest: 'Browsing is free. Exact address and phone — after sign-in.',
-    leadUser: 'The exact site location is shown on the map.',
-    count: '{count, plural, one {# listing} other {# listings}} · {district}',
+    count: '<b>{count, plural, one {# listing} other {# listings}}</b> · {district}',
+    fresh: 'New',
+    map: 'Map',
+    layout: 'View',
     empty: 'No listings of this type yet.',
     showMap: 'Show on map',
     showList: 'List',

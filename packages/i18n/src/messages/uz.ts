@@ -262,6 +262,8 @@ export const uz = {
     searchPlaceholder: 'Ism yoki ish turi',
     district: 'Tuman',
     category: 'Ish turi',
+    sort: 'Saralash',
+    sorts: { newest: 'Eng yangi', 'budget-high': 'Byudjet: yuqoridan', 'budget-low': 'Byudjet: pastdan' },
   },
   masters: {
     title: 'Ustalar',
@@ -292,9 +294,10 @@ export const uz = {
   },
   jobs: {
     title: 'Ish e’lonlari',
-    leadGuest: 'Ko‘rish bepul. Aniq manzil va telefon — kirgandan keyin.',
-    leadUser: 'Obyekt joyi xaritada aniq ko‘rsatilgan.',
-    count: '{count} ta e’lon · {district}',
+    count: '<b>{count} ta e’lon</b> · {district}',
+    fresh: 'Yangi',
+    map: 'Xarita',
+    layout: 'Ko‘rinish',
     empty: 'Bu turdagi e’lon hozircha yo‘q.',
     showMap: 'Xaritada ko‘rish',
     showList: 'Ro‘yxat',

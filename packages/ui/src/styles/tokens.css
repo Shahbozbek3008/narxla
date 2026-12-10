@@ -1,18 +1,18 @@
 [data-theme="dark"] {
-  --bg: #0B0D12; --bg-2: #0E1016; --s1: #12151C; --s2: #171B23; --s3: #1E232D;
-  --line: rgba(255,255,255,.07); --line-2: rgba(255,255,255,.12);
-  --fg: #EDEEF1; --fg-2: #A3A8B3; --fg-3: #737985;
-  --grid: rgba(255,255,255,.045); --nav: rgba(11,13,18,.72);
+  --bg: #17212B; --bg-2: #141D26; --s1: #1E2A36; --s2: #232E3C; --s3: #2B3846;
+  --line: rgba(112,132,153,.16); --line-2: rgba(112,132,153,.28);
+  --fg: #F5F5F5; --fg-2: #AEBBC8; --fg-3: #7F91A4;
+  --grid: rgba(255,255,255,.04); --nav: rgba(23,33,43,.82);
   --ok: #6DBE94; --ok-soft: rgba(109,190,148,.12);
   --bad: #E88676; --bad-soft: rgba(232,134,118,.12);
   --warn: #F4A93B; --warn-soft: rgba(245,165,36,.14);
   --accent: #F4A93B; --accent-h: #F8BA5E; --on-accent: #1A1206; --accent-text: #F5B04D;
   --accent-soft: rgba(244,169,59,.12); --glow: rgba(244,169,59,.16);
   --sheen: linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0) 45%);
-  --sh-1: inset 0 1px 0 rgba(255,255,255,.04),0 1px 2px rgba(0,0,0,.4);
-  --sh-2: inset 0 1px 0 rgba(255,255,255,.05),0 1px 2px rgba(0,0,0,.4),0 12px 32px -12px rgba(0,0,0,.6);
-  --sh-3: 0 0 0 1px rgba(255,255,255,.06),0 2px 4px rgba(0,0,0,.3),0 24px 64px -16px rgba(0,0,0,.6),0 64px 140px -32px rgba(0,0,0,.6);
-  --head: linear-gradient(180deg,#F7F8FA 25%,#A9AEB8 100%);
+  --sh-1: inset 0 1px 0 rgba(255,255,255,.04),0 1px 2px rgba(8,14,20,.35);
+  --sh-2: inset 0 1px 0 rgba(255,255,255,.05),0 1px 2px rgba(8,14,20,.35),0 12px 32px -12px rgba(8,14,20,.5);
+  --sh-3: 0 0 0 1px rgba(255,255,255,.06),0 2px 4px rgba(8,14,20,.3),0 24px 64px -16px rgba(8,14,20,.5),0 64px 140px -32px rgba(8,14,20,.5);
+  --head: linear-gradient(180deg,#F7F8FA 25%,#AEBBC8 100%);
   color-scheme: dark;
 }
 

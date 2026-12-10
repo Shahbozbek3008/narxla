@@ -51,12 +51,12 @@ function MasterCardSkeleton() {
 
 function JobCardSkeleton() {
   return (
-    <div className="grid grid-cols-[76px_minmax(0,1fr)] gap-3.5 rounded-xl border border-line bg-s1 p-3">
-      <Skeleton className="aspect-square" />
-      <div className="flex flex-col gap-2 py-0.5">
-        <Skeleton className="h-3 w-1/3" />
+    <div className="rounded-xl border border-line bg-s1 p-2">
+      <Skeleton className="aspect-[2/1] rounded-lg" />
+      <div className="flex flex-col gap-2.5 px-1.5 pt-3.5 pb-1">
         <Skeleton className="h-4 w-4/5" />
         <Skeleton className="h-3 w-1/2" />
+        <Skeleton className="mt-3 h-4 w-1/3" />
       </div>
     </div>
   );
@@ -80,15 +80,21 @@ export function JobsSkeleton() {
   return (
     <div aria-busy>
       <HeadingSkeleton />
-      <FiltersSkeleton count={2} />
-      <div className="mt-4 grid items-start gap-4 md:grid-cols-[360px_minmax(0,1fr)] xl:grid-cols-[440px_minmax(0,1fr)]">
-        <div className="flex flex-col gap-2">
-          <Skeleton className="h-4 w-40" />
-          {range(5).map((index) => (
-            <JobCardSkeleton key={index} />
-          ))}
+      <div className="mt-3 flex items-center gap-2 overflow-hidden py-2.5">
+        {range(6).map((index) => (
+          <Skeleton key={index} className="h-9 w-24 shrink-0 rounded-full" />
+        ))}
+        <Skeleton className="ml-auto hidden h-9 w-[240px] shrink-0 rounded-full md:block" />
+      </div>
+      <div className="mt-5 grid items-start gap-5 md:grid-cols-2 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <div className="@container">
+          <div className="grid gap-4 @[34rem]:grid-cols-2">
+            {range(4).map((index) => (
+              <JobCardSkeleton key={index} />
+            ))}
+          </div>
         </div>
-        <Skeleton className="hidden h-[calc(100vh-220px)] rounded-xl md:block" />
+        <Skeleton className="hidden h-[calc(100dvh-149px)] rounded-xl md:block" />
       </div>
     </div>
   );

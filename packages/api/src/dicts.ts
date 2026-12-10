@@ -1,4 +1,4 @@
-import type { Category, JobStatus, ModStatus, PriceUnit, RejectReason, ReportReason, ReportStatus } from './model';
+import type { Category, JobSort, JobStatus, ModStatus, PriceUnit, RejectReason, ReportReason, ReportStatus } from './model';
 
 export const CATEGORIES: Category[] = ['TILING', 'ELECTRICAL', 'PLUMBING', 'DRYWALL', 'PAINTING', 'AIR_CONDITIONING'];
 
@@ -15,6 +15,12 @@ export const CATEGORY_ICONS: Record<Category, string> = {
 export const ALL_CATEGORIES_ICON = 'M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z';
 
 export const isCategory = (value: string): value is Category => (CATEGORIES as string[]).includes(value);
+
+export const JOB_SORTS: JobSort[] = ['newest', 'budget-high', 'budget-low'];
+
+export const DEFAULT_JOB_SORT: JobSort = 'newest';
+
+export const isJobSort = (value: string): value is JobSort => (JOB_SORTS as string[]).includes(value);
 
 export const PRICE_UNITS: PriceUnit[] = ['SQUARE_METER', 'PIECE', 'POINT', 'DAY', 'METER'];
 

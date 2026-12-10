@@ -1,4 +1,4 @@
-import { CATEGORIES, JOB_LIFETIME_DAYS } from "../../dicts";
+import { CATEGORIES, DEFAULT_JOB_SORT, JOB_LIFETIME_DAYS } from "../../dicts";
 import {
   ALL_DISTRICTS,
   DEFAULT_REGION,
@@ -10,6 +10,7 @@ import type {
   CatalogPage,
   Category,
   JobDetail,
+  JobSort,
   JobSummary,
   MasterDetail,
   MasterSummary,
@@ -32,6 +33,34 @@ const PAGE_SIZE = 20;
 const DAY = 86_400_000;
 const CODE_PATTERN = /^\d{6}$/;
 const RESEND_SECONDS = 60;
+
+const BUDGET_PATTERN = /(\d+(?:\s\d{3})*(?:[.,]\d+)?)(?:.*?(mln|млн|million|ming|тыс))?/i;
+const BUDGET_SCALE: Record<string, number> = { mln: 1e6, млн: 1e6, million: 1e6, ming: 1e3, тыс: 1e3 };
+
+function budgetValue(budget: string | null) {
+  const [, amount, unit = ""] = budget?.match(BUDGET_PATTERN) ?? [];
+  if (!amount) return null;
+  return Number(amount.replace(/\s/g, "").replace(",", ".")) * (BUDGET_SCALE[unit.toLowerCase()] ?? 1);
+}
+
+const byNewest = (a: JobRow, b: JobRow) => b.createdAt.localeCompare(a.createdAt);
+
+const byBudget =
+  (direction: 1 | -1) =>
+  (a: JobRow, b: JobRow) => {
+    const left = budgetValue(a.budget);
+    const right = budgetValue(b.budget);
+    if (left === right) return byNewest(a, b);
+    if (left === null) return 1;
+    if (right === null) return -1;
+    return (left - right) * direction;
+  };
+
+const JOB_ORDER: Record<JobSort, (a: JobRow, b: JobRow) => number> = {
+  newest: byNewest,
+  "budget-high": byBudget(-1),
+  "budget-low": byBudget(1),
+};
 
 const toSession = (user: UserRow): SessionUser => ({
   id: user.id,
@@ -251,7 +280,7 @@ export function createMockPublicApi(token: string | null): PublicApi {
       },
     },
     jobs: {
-      list: async ({ region, category, district, cursor }) => {
+      list: async ({ region, category, district, sort, cursor }) => {
         const exact = viewer() !== null;
         const rows = db.jobs
           .filter((row) => row.status === "ACTIVE")
@@ -262,7 +291,7 @@ export function createMockPublicApi(token: string | null): PublicApi {
               district === ALL_DISTRICTS ||
               row.district === district,
           )
-          .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+          .sort(JOB_ORDER[sort ?? DEFAULT_JOB_SORT]);
         return delay(
           catalog(rows, category, (row) => jobSummary(row, exact), cursor),
         );

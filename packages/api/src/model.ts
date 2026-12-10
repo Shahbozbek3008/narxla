@@ -1,5 +1,6 @@
 export type Role = 'USER' | 'MASTER' | 'ADMIN';
 export type Category = 'TILING' | 'ELECTRICAL' | 'PLUMBING' | 'DRYWALL' | 'PAINTING' | 'AIR_CONDITIONING';
+export type JobSort = 'newest' | 'budget-high' | 'budget-low';
 export type ModStatus = 'PENDING' | 'ACTIVE' | 'REJECTED' | 'BLOCKED';
 export type JobStatus = 'PENDING' | 'ACTIVE' | 'CLOSED' | 'EXPIRED' | 'REJECTED' | 'BLOCKED';
 export type PriceUnit = 'SQUARE_METER' | 'PIECE' | 'POINT' | 'DAY' | 'METER';
@@ -123,7 +124,7 @@ export type JobInput = {
 };
 
 export type MastersQuery = { region?: string; category?: Category; district?: DistrictSlug; q?: string; cursor?: string };
-export type JobsQuery = { region?: string; category?: Category; district?: DistrictSlug; cursor?: string };
+export type JobsQuery = { region?: string; category?: Category; district?: DistrictSlug; sort?: JobSort; cursor?: string };
 
 export type Page<T> = { items: T[]; nextCursor: string | null; total: number };
 

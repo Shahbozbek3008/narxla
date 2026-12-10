@@ -4,6 +4,7 @@ export type MapMarker = {
   id: string;
   point: GeoPoint;
   label?: string;
+  icon?: string;
   approximate?: boolean;
   active?: boolean;
   draggable?: boolean;
@@ -16,6 +17,7 @@ export type MapViewProps = {
   pickable?: boolean;
   followActive?: boolean;
   onMarkerClick?: (id: string) => void;
-  onMarkerHover?: (id: string) => void;
+  onMarkerHover?: (id: string | null) => void;
+  onMapClick?: () => void;
   onPick?: (point: GeoPoint) => void;
 };

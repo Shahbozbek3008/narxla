@@ -18,14 +18,23 @@ const HINT_MS = 1400;
 
 const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
 
-const pillHtml = (label: string, active: boolean) =>
-  `<div style="position:absolute;transform:translate(-50%,-50%);height:26px;padding:0 10px;border-radius:999px;display:flex;align-items:center;white-space:nowrap;font:600 12px/1 var(--font-inter),Inter,system-ui,sans-serif;background:${active ? 'var(--accent)' : 'var(--s1)'};color:${active ? 'var(--on-accent)' : 'var(--fg)'};border:1px solid ${active ? 'var(--accent)' : 'var(--line-2)'};box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer;${active ? 'scale:1.1;animation:pill-pop .32s cubic-bezier(.16,1,.3,1)' : ''}">${escapeHtml(label)}</div>`;
+const glyphHtml = (path: string, active: boolean) =>
+  `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;color:${active ? 'var(--on-accent)' : 'var(--accent-text)'}"><path d="${escapeHtml(path)}"/></svg>`;
+
+const pillHtml = (label: string, icon: string | undefined, active: boolean) =>
+  `<div style="position:absolute;transform:translate(-50%,-50%);height:26px;padding:0 10px 0 ${icon ? 8 : 10}px;gap:5px;border-radius:999px;display:flex;align-items:center;white-space:nowrap;font:600 12px/1 var(--font-inter),Inter,system-ui,sans-serif;background:${active ? 'var(--accent)' : 'var(--s1)'};color:${active ? 'var(--on-accent)' : 'var(--fg)'};border:1px solid ${active ? 'var(--accent)' : 'var(--line-2)'};box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer;${active ? 'scale:1.1;animation:pill-pop .32s cubic-bezier(.16,1,.3,1)' : ''}">${icon ? glyphHtml(icon, active) : ''}${escapeHtml(label)}</div>`;
 
 const DOT_HTML =
   '<div style="position:absolute;transform:translate(-50%,-50%);width:20px;height:20px;border-radius:999px;background:var(--accent);border:3px solid #fff;box-shadow:0 2px 10px rgba(0,0,0,.45)"></div>';
 
+const FIT_PADDING_X = 64;
+const FIT_PADDING_TOP = 80;
+const FIT_PADDING_BOTTOM = 32;
+
+const offscreenBelow = (container: HTMLElement) => Math.max(0, container.getBoundingClientRect().bottom - window.innerHeight);
+
 const iconFor = (marker: MapMarker) =>
-  L.divIcon({ className: '', iconSize: [0, 0], html: marker.label ? pillHtml(marker.label, !!marker.active) : DOT_HTML });
+  L.divIcon({ className: '', iconSize: [0, 0], html: marker.label ? pillHtml(marker.label, marker.icon, !!marker.active) : DOT_HTML });
 
 function ThemedTiles() {
   const theme = useDocumentTheme();
@@ -40,16 +49,32 @@ function ThemedTiles() {
   return <TileLayer key="light" url={`${ESRI}World_Street_Map/MapServer/tile/{z}/{y}/{x}`} attribution="Tiles © Esri" maxZoom={19} />;
 }
 
+function frameMarkers(map: L.Map, markers: MapMarker[], zoom?: number) {
+  const points = markers.map((marker) => L.latLng(marker.point.lat, marker.point.lng));
+  if (points.length > 1) {
+    map.fitBounds(L.latLngBounds(points), {
+      paddingTopLeft: L.point(FIT_PADDING_X, FIT_PADDING_TOP),
+      paddingBottomRight: L.point(FIT_PADDING_X, FIT_PADDING_BOTTOM + offscreenBelow(map.getContainer())),
+      maxZoom: 13,
+    });
+  } else if (points[0]) {
+    map.setView(points[0], zoom ?? 14);
+  }
+}
+
 function Viewport({ markers, fitKey, zoom }: Pick<MapViewProps, 'markers' | 'fitKey' | 'zoom'>) {
   const map = useMap();
   const fitted = useRef<string | null>(null);
+  const latest = useRef({ markers, zoom });
+
+  useEffect(() => {
+    latest.current = { markers, zoom };
+  }, [markers, zoom]);
 
   useEffect(() => {
     if (fitted.current === fitKey) return;
     fitted.current = fitKey;
-    const points = markers.map((marker) => L.latLng(marker.point.lat, marker.point.lng));
-    if (points.length > 1) map.fitBounds(L.latLngBounds(points), { padding: [48, 48], maxZoom: 13 });
-    else if (points[0]) map.setView(points[0], zoom ?? 14);
+    frameMarkers(map, markers, zoom);
   }, [map, markers, fitKey, zoom]);
 
   // Empty result after switching region: move to the new region instead of staying on the old one.
@@ -62,7 +87,13 @@ function Viewport({ markers, fitKey, zoom }: Pick<MapViewProps, 'markers' | 'fit
 
   useEffect(() => {
     const container = map.getContainer();
-    const observer = new ResizeObserver(() => map.invalidateSize());
+    let hidden = container.clientWidth === 0;
+    const observer = new ResizeObserver(() => {
+      map.invalidateSize();
+      const shown = hidden && container.clientWidth > 0;
+      hidden = container.clientWidth === 0;
+      if (shown) frameMarkers(map, latest.current.markers, latest.current.zoom);
+    });
     observer.observe(container);
     return () => observer.disconnect();
   }, [map]);
@@ -83,6 +114,11 @@ function ActiveFollower({ markers }: { markers: MapMarker[] }) {
 
 function Picker({ onPick }: { onPick: NonNullable<MapViewProps['onPick']> }) {
   useMapEvents({ click: (event) => onPick({ lat: event.latlng.lat, lng: event.latlng.lng }) });
+  return null;
+}
+
+function BackgroundClick({ onClick }: { onClick: () => void }) {
+  useMapEvents({ click: onClick });
   return null;
 }
 
@@ -117,7 +153,17 @@ function TwoFingerHint() {
   );
 }
 
-export default function LeafletMap({ markers, fitKey, zoom, pickable, followActive, onMarkerClick, onMarkerHover, onPick }: MapViewProps) {
+export default function LeafletMap({
+  markers,
+  fitKey,
+  zoom,
+  pickable,
+  followActive,
+  onMarkerClick,
+  onMarkerHover,
+  onMapClick,
+  onPick,
+}: MapViewProps) {
   const mobile = useIsMobile();
   const touch = useMemo(() => L.Browser.mobile, []);
   const { region } = useRegion();
@@ -128,6 +174,7 @@ export default function LeafletMap({ markers, fitKey, zoom, pickable, followActi
       center={[center.lat, center.lng]}
       zoom={region === DEFAULT_REGION ? CITY_ZOOM : REGION_ZOOM}
       zoomControl={false}
+      zoomSnap={0.25}
       scrollWheelZoom={!mobile}
       dragging={!touch}
       className={`absolute inset-0 z-0 ${pickable ? 'cursor-crosshair' : ''}`}
@@ -137,6 +184,7 @@ export default function LeafletMap({ markers, fitKey, zoom, pickable, followActi
       <Viewport markers={markers} fitKey={fitKey} zoom={zoom} />
       {followActive && <ActiveFollower markers={markers} />}
       {pickable && onPick && <Picker onPick={onPick} />}
+      {onMapClick && <BackgroundClick onClick={onMapClick} />}
       {touch && <TwoFingerHint />}
       {markers.map((marker) => (
         <Fragment key={marker.id}>
@@ -155,6 +203,7 @@ export default function LeafletMap({ markers, fitKey, zoom, pickable, followActi
             eventHandlers={{
               click: () => onMarkerClick?.(marker.id),
               mouseover: () => onMarkerHover?.(marker.id),
+              mouseout: () => onMarkerHover?.(null),
               dragend: (event) => {
                 const point = (event.target as L.Marker).getLatLng();
                 onPick?.({ lat: point.lat, lng: point.lng });

@@ -263,6 +263,8 @@ export const ru: Messages = {
     searchPlaceholder: 'Имя или вид работы',
     district: 'Район',
     category: 'Вид работы',
+    sort: 'Сортировка',
+    sorts: { newest: 'Сначала новые', 'budget-high': 'Бюджет: по убыванию', 'budget-low': 'Бюджет: по возрастанию' },
   },
   masters: {
     title: 'Мастера',
@@ -293,9 +295,10 @@ export const ru: Messages = {
   },
   jobs: {
     title: 'Заказы',
-    leadGuest: 'Смотреть бесплатно. Точный адрес и телефон — после входа.',
-    leadUser: 'Место объекта точно указано на карте.',
-    count: '{count, plural, one {# заказ} few {# заказа} other {# заказов}} · {district}',
+    count: '<b>{count, plural, one {# заказ} few {# заказа} other {# заказов}}</b> · {district}',
+    fresh: 'Новое',
+    map: 'Карта',
+    layout: 'Вид',
     empty: 'Заказов этого типа пока нет.',
     showMap: 'На карте',
     showList: 'Списком',

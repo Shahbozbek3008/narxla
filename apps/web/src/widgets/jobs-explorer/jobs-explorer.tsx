@@ -1,9 +1,11 @@
 'use client';
 
-import { shortBudget, type JobSummary } from '@e-master/api';
-import { BlurFade, Button, cn, EmptyState, PathIcon, staggerDelay } from '@e-master/ui';
+import { shortBudget, type CatalogPage, type JobSummary, type JobsQuery } from '@e-master/api';
+import { BlurFade, Button, cn, EmptyState, notify, PathIcon, staggerDelay } from '@e-master/ui';
 import { useTranslations } from 'next-intl';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useTransition } from 'react';
+import { loadJobsAction } from '@/server/actions/misc';
+import { useErrorMessage } from '@/shared/use-error-message';
 import { Link, useRouter } from '@/i18n/navigation';
 import { JobCard } from '@/entities/job/job-card';
 import { useAuth } from '@/features/auth';
@@ -16,10 +18,16 @@ import { MapView, type MapMarker } from '@/widgets/map/map-view';
 
 type View = 'list' | 'map';
 
-type JobsExplorerProps = { jobs: JobSummary[]; now: number; district: string; filtered: boolean };
+const PAGE_STAGGER = 12;
 
-export function JobsExplorer({ jobs, now, district, filtered }: JobsExplorerProps) {
+type JobsExplorerProps = { initial: CatalogPage<JobSummary>; query: JobsQuery; now: number; district: string; filtered: boolean };
+
+export function JobsExplorer({ initial, query, now, district, filtered }: JobsExplorerProps) {
   const t = useTranslations();
+  const errorMessage = useErrorMessage();
+  const [jobs, setJobs] = useState(initial.items);
+  const [cursor, setCursor] = useState(initial.nextCursor);
+  const [pending, startTransition] = useTransition();
   const { region } = useRegion();
   const districtName = useDistrictName(region);
   const router = useRouter();
@@ -41,6 +49,18 @@ export function JobsExplorer({ jobs, now, district, filtered }: JobsExplorerProp
 
   const fitKey = `${jobs.map((job) => job.id).join(',')}:${!!viewer}`;
 
+  const loadMore = () =>
+    startTransition(async () => {
+      if (!cursor) return;
+      const result = await loadJobsAction({ ...query, cursor });
+      if (!result.ok) {
+        notify(errorMessage(result));
+        return;
+      }
+      setJobs((current) => [...current, ...result.data.items]);
+      setCursor(result.data.nextCursor);
+    });
+
   const toggle = () => {
     setView((current) => (current === 'list' ? 'map' : 'list'));
     window.scrollTo({ top: 0 });
@@ -49,13 +69,18 @@ export function JobsExplorer({ jobs, now, district, filtered }: JobsExplorerProp
   return (
     <>
       <div className="mt-4 grid items-start gap-4 md:grid-cols-[360px_minmax(0,1fr)] xl:grid-cols-[440px_minmax(0,1fr)]">
-        <div key={fitKey} className={cn('min-w-0 flex-col gap-2 md:flex', view === 'list' ? 'flex' : 'hidden')}>
-          <div className="text-[13px] text-fg-3">{t('jobs.count', { count: jobs.length, district: districtName(district) })}</div>
+        <div className={cn('min-w-0 flex-col gap-2 md:flex', view === 'list' ? 'flex' : 'hidden')}>
+          <div className="text-[13px] text-fg-3">{t('jobs.count', { count: initial.total, district: districtName(district) })}</div>
           {jobs.map((job, index) => (
-            <BlurFade key={job.id} delay={staggerDelay(index)}>
+            <BlurFade key={job.id} delay={staggerDelay(index % PAGE_STAGGER)}>
               <JobCard job={job} now={now} active={job.id === selected} onHover={setSelected} />
             </BlurFade>
           ))}
+          {cursor && (
+            <Button variant="secondary" size="lg" loading={pending} onClick={loadMore} className="mt-2 w-full font-medium">
+              {t('common.showMore')}
+            </Button>
+          )}
           {jobs.length === 0 && (
             <EmptyState className="flex flex-col items-center gap-4 py-10">
               {t('jobs.empty')}

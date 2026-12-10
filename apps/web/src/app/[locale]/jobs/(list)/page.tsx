@@ -18,7 +18,8 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
   const [t, params, viewer] = await Promise.all([getTranslations(), searchParams, getViewer()]);
   const region = await readRegion();
   const filters = parseFilters(params, region);
-  const page = await (await getApi()).jobs.list({ ...toQuery(filters), region });
+  const query = { ...toQuery(filters), region };
+  const page = await (await getApi()).jobs.list(query);
 
   return (
     <BlurFade>
@@ -27,7 +28,11 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
       <CatalogTransition>
         <CatalogFilters filters={filters} counts={page.categoryCounts} />
         <CatalogResults>
-          <JobsExplorer jobs={page.items} now={requestTime()} district={filters.district} filtered={activeFilterCount(filters) > 0} />
+          <JobsExplorer
+            key={JSON.stringify(query)}
+            initial={page}
+            query={query}
+            now={requestTime()} district={filters.district} filtered={activeFilterCount(filters) > 0} />
         </CatalogResults>
       </CatalogTransition>
     </BlurFade>

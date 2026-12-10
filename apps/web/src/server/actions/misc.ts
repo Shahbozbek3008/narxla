@@ -1,6 +1,6 @@
 'use server';
 
-import type { CatalogPage, MasterSummary, MastersQuery, ReportInput, UploadRequest, UploadTicket } from '@e-master/api';
+import type { CatalogPage, JobSummary, JobsQuery, MasterSummary, MastersQuery, ReportInput, UploadRequest, UploadTicket } from '@e-master/api';
 import { getApi } from '../api';
 import { attempt } from '../result';
 
@@ -17,4 +17,8 @@ export async function reportAction(input: ReportInput) {
 
 export async function loadMastersAction(query: MastersQuery) {
   return attempt<CatalogPage<MasterSummary>>(async () => (await getApi()).masters.list(query));
+}
+
+export async function loadJobsAction(query: JobsQuery) {
+  return attempt<CatalogPage<JobSummary>>(async () => (await getApi()).jobs.list(query));
 }

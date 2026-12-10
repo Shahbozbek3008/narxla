@@ -1,6 +1,7 @@
 import { formatNumber, formatPhone, type AdminKind, type AdminRecord } from '@e-master/api';
 import { useCallback } from 'react';
 import { useFormatter, useTranslations } from 'use-intl';
+import { useDistrictName } from '@/shared/lib/use-district-name';
 
 export type Fact = { label: string; value: string; href?: string };
 
@@ -12,7 +13,7 @@ export function useRecordDetails() {
   const t = useTranslations();
   const format = useFormatter();
   const date = useCallback((iso: string) => format.dateTime(new Date(iso), { dateStyle: 'medium', timeStyle: 'short' }), [format]);
-  const district = useCallback((slug: string) => t(`districts.${slug}` as never), [t]);
+  const district = useDistrictName();
   const fact = useCallback(
     (key: Parameters<typeof t>[0] & `admin.review.facts.${string}`, value: string, href?: string): Fact => ({ label: t(key), value, href }),
     [t],

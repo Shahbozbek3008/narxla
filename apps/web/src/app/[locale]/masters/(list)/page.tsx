@@ -4,6 +4,7 @@ import { getTranslations } from 'next-intl/server';
 import { CatalogFilters } from '@/features/catalog-filters/catalog-filters';
 import { CatalogResults, CatalogTransition } from '@/features/catalog-filters/catalog-transition';
 import { getApi } from '@/server/api';
+import { readRegion } from '@/server/region';
 import { parseFilters, toQuery, type SearchParams } from '@/shared/filters';
 import { MastersGrid } from '@/widgets/masters-grid/masters-grid';
 
@@ -14,8 +15,9 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function MastersPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const [t, params] = await Promise.all([getTranslations('masters'), searchParams]);
-  const filters = parseFilters(params);
-  const query = toQuery(filters);
+  const region = await readRegion();
+  const filters = parseFilters(params, region);
+  const query = { ...toQuery(filters), region };
   const page = await (await getApi()).masters.list(query);
 
   return (

@@ -1,14 +1,17 @@
 'use client';
 
-import { APPROXIMATE_RADIUS_METERS } from '@e-master/api';
+import { APPROXIMATE_RADIUS_METERS, DEFAULT_REGION, getRegion } from '@e-master/api';
 import { useDocumentTheme, useIsMobile } from '@e-master/ui';
 import L from 'leaflet';
 import { useTranslations } from 'next-intl';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { Circle, MapContainer, Marker, TileLayer, useMap, useMapEvents, ZoomControl } from 'react-leaflet';
+import { useRegion } from '@/shared/region';
 import type { MapMarker, MapViewProps } from './types';
 
-const TASHKENT: [number, number] = [41.31, 69.27];
+// With no markers the map frames the visitor's region: the capital is a city, the rest are whole regions.
+const CITY_ZOOM = 11;
+const REGION_ZOOM = 9;
 const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/';
 const AMBER = '#F4A93B';
 const HINT_MS = 1400;
@@ -48,6 +51,14 @@ function Viewport({ markers, fitKey, zoom }: Pick<MapViewProps, 'markers' | 'fit
     if (points.length > 1) map.fitBounds(L.latLngBounds(points), { padding: [48, 48], maxZoom: 13 });
     else if (points[0]) map.setView(points[0], zoom ?? 14);
   }, [map, markers, fitKey, zoom]);
+
+  // Empty result after switching region: move to the new region instead of staying on the old one.
+  const { region } = useRegion();
+  useEffect(() => {
+    if (markers.length > 0) return;
+    const { center } = getRegion(region);
+    map.setView([center.lat, center.lng], region === DEFAULT_REGION ? CITY_ZOOM : REGION_ZOOM);
+  }, [map, region, markers.length]);
 
   useEffect(() => {
     const container = map.getContainer();
@@ -109,11 +120,13 @@ function TwoFingerHint() {
 export default function LeafletMap({ markers, fitKey, zoom, pickable, followActive, onMarkerClick, onMarkerHover, onPick }: MapViewProps) {
   const mobile = useIsMobile();
   const touch = useMemo(() => L.Browser.mobile, []);
+  const { region } = useRegion();
+  const { center } = getRegion(region);
 
   return (
     <MapContainer
-      center={TASHKENT}
-      zoom={11}
+      center={[center.lat, center.lng]}
+      zoom={region === DEFAULT_REGION ? CITY_ZOOM : REGION_ZOOM}
       zoomControl={false}
       scrollWheelZoom={!mobile}
       dragging={!touch}

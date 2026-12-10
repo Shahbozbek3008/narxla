@@ -1,9 +1,10 @@
-import { ALL_CATEGORIES_ICON, ALL_DISTRICTS, CATEGORIES, CATEGORY_ICONS, DISTRICTS, type Category } from '@e-master/api';
+import { ALL_CATEGORIES_ICON, ALL_DISTRICTS, CATEGORIES, CATEGORY_ICONS, districtsOf, type Category } from '@e-master/api';
 import { PathIcon, type SelectOption } from '@e-master/ui';
 import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 import { ICONS } from '@/shared/icons';
-import { useDistrictName } from '@/shared/use-district-names';
+import { useRegion } from '@/shared/region';
+import { useDistrictLabel, useDistrictName } from '@/shared/use-district-names';
 
 export const ALL_CATEGORIES = 'ALL';
 
@@ -27,13 +28,20 @@ export function useCategoryOptions(counts?: Record<Category, number>): SelectOpt
 
 export function useDistrictOptions(): SelectOption<string>[] {
   const t = useTranslations('districts');
+  const { region } = useRegion();
   const name = useDistrictName();
+  const label = useDistrictLabel();
   return useMemo(
     () => [
       { value: ALL_DISTRICTS, label: t('all'), icon: <PathIcon d={ICONS.pin} size={15} /> },
-      ...DISTRICTS.map((district) => ({ value: district.slug, label: name(district.slug), icon: <PathIcon d={ICONS.pin} size={15} /> })),
+      // Only the selected region's districts; cities carry "shahri" so they don't read like the same-named district.
+      ...districtsOf(region).map((district) => ({
+        value: district.slug,
+        label: district.kind === 'city' ? label(district.slug) : name(district.slug),
+        icon: <PathIcon d={ICONS.pin} size={15} />,
+      })),
     ],
-    [t, name],
+    [t, region, name, label],
   );
 }
 

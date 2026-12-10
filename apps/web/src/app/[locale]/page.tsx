@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { getApi } from "@/server/api";
 import { requestTime } from "@/server/clock";
+import { readRegion } from "@/server/region";
 import { Faq } from "@/widgets/home/faq";
 import { HomeCategories } from "@/widgets/home/home-categories";
 import { HomeHero } from "@/widgets/home/home-hero";
@@ -21,18 +22,23 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
-  const api = await getApi();
+  const [api, region] = await Promise.all([getApi(), readRegion()]);
   const [masters, jobs] = await Promise.all([
-    api.masters.list({}),
-    api.jobs.list({}),
+    api.masters.list({ region }),
+    api.jobs.list({ region }),
+  ]);
+  // The hero scene is a showcase, not a listing: a region with no data yet borrows from the whole country.
+  const [heroMasters, heroJobs] = await Promise.all([
+    masters.items.length ? masters : api.masters.list({}),
+    jobs.items.length ? jobs : api.jobs.list({}),
   ]);
 
   return (
     <div>
       {/* The best-rated master + the newest job make the hero scene real, clickable data. */}
       <HomeHero
-        master={featuredMaster(masters.items)}
-        job={jobs.items[0]}
+        master={featuredMaster(heroMasters.items)}
+        job={heroJobs.items[0]}
         now={requestTime()}
       />
       <RoleCards />

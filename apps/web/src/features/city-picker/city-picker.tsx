@@ -1,40 +1,98 @@
 'use client';
 
-import { CITIES, CITY_COOKIE, type City } from '@e-master/api';
+import {
+  ALL_DISTRICTS,
+  DISTRICTS,
+  districtsOf,
+  isDistrictIn,
+  REGION_SLUGS,
+  regionName,
+  type GeoLocale,
+  type RegionSlug,
+} from '@e-master/api';
 import { cn, Form, FormInput, PathIcon, ResponsiveDialog, useIsMobile } from '@e-master/ui';
-import { Check, ChevronDown } from 'lucide-react';
-import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { Check, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
+import { useSearchParams } from 'next/navigation';
+import { useLocale, useTranslations } from 'next-intl';
+import { useState, type ReactNode } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
+import { usePathname, useRouter } from '@/i18n/navigation';
+import { FILTER_KEYS } from '@/shared/filters';
 import { ICONS } from '@/shared/icons';
+import { useRegion } from '@/shared/region';
+import { ROUTES } from '@/shared/routes';
+import { useDistrictLabel, useDistrictName } from '@/shared/use-district-names';
 
 type SearchValues = { q: string };
 
-const YEAR = 60 * 60 * 24 * 365;
 const SEARCH_ICON = 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.35-4.35';
+const MAX_RESULTS = 40;
+const CATALOGS: string[] = [ROUTES.masters, ROUTES.jobs];
 
 const normalize = (value: string) => value.toLocaleLowerCase().replace(/[‘’ʻʼ'`]/g, '');
 
-export function CityPicker({ initialCity, className }: { initialCity: City; className?: string }) {
+/**
+ * Two-step location picker: region → its districts (as OLX/Uzum do). The region is the site-wide
+ * setting (cookie, RegionProvider); the district is the catalogue's URL filter, so choosing one
+ * applies it to the current catalogue or opens the masters catalogue filtered by it. Search spans
+ * both levels: "Marg‘ilon" finds the city and selects region + district in one go.
+ */
+export function CityPicker({ className }: { className?: string }) {
   const t = useTranslations();
+  const locale = useLocale() as GeoLocale;
   const mobile = useIsMobile();
-  const [city, setCity] = useState(initialCity);
+  const router = useRouter();
+  const pathname = usePathname();
+  const params = useSearchParams();
+  const { region, setRegion } = useRegion();
+  const districtName = useDistrictName();
+  const districtLabel = useDistrictLabel();
   const [open, setOpen] = useState(false);
+  const [view, setView] = useState<RegionSlug | null>(null);
   const form = useForm<SearchValues>({ defaultValues: { q: '' } });
   const query = normalize(useWatch({ control: form.control, name: 'q' }).trim());
-  const cities = CITIES.filter((item) => !query || normalize(t(`cities.${item}`)).includes(query));
-  const current = t(`cities.${city}`);
+
+  const onCatalog = CATALOGS.includes(pathname);
+  const urlDistrict = params.get(FILTER_KEYS.district) ?? '';
+  const activeDistrict = onCatalog && isDistrictIn(region, urlDistrict) ? urlDistrict : ALL_DISTRICTS;
+  const label = (slug: string, kind: 'district' | 'city') => (kind === 'city' ? districtLabel(slug) : districtName(slug));
 
   const toggle = (next: boolean) => {
     setOpen(next);
-    if (!next) form.reset();
+    if (next) return;
+    form.reset();
+    setView(null);
   };
 
-  const choose = (next: City) => {
-    setCity(next);
-    document.cookie = `${CITY_COOKIE}=${next}; path=/; max-age=${YEAR}; samesite=lax`;
+  const apply = (nextRegion: RegionSlug, district: string) => {
     toggle(false);
+    if (nextRegion === region && district === activeDistrict) return;
+
+    if (onCatalog) {
+      // Stay on this catalogue, swap only the district filter (other filters are kept).
+      const search = new URLSearchParams(params);
+      if (district === ALL_DISTRICTS) search.delete(FILTER_KEYS.district);
+      else search.set(FILTER_KEYS.district, district);
+      setRegion(nextRegion, { refresh: false });
+      const qs = search.toString();
+      router.push(qs ? `${pathname}?${qs}` : pathname);
+    } else if (district !== ALL_DISTRICTS) {
+      setRegion(nextRegion, { refresh: false });
+      router.push(`${ROUTES.masters}?${FILTER_KEYS.district}=${district}`);
+    } else if (nextRegion !== region) {
+      setRegion(nextRegion);
+    }
   };
+
+  const regionResults = REGION_SLUGS.filter((slug) => normalize(regionName(slug, locale)).includes(query));
+  const districtResults = query
+    ? DISTRICTS.filter((district) => normalize(district.names[locale]).includes(query)).slice(0, MAX_RESULTS)
+    : [];
+
+  const buttonLabel =
+    activeDistrict === ALL_DISTRICTS
+      ? regionName(region, locale, 'short')
+      : `${regionName(region, locale, 'short')} · ${districtName(activeDistrict)}`;
 
   return (
     <>
@@ -42,18 +100,27 @@ export function CityPicker({ initialCity, className }: { initialCity: City; clas
         type="button"
         onClick={() => toggle(true)}
         aria-haspopup="dialog"
-        aria-label={t('cityPicker.label', { city: current })}
+        aria-label={t('cityPicker.label', { city: buttonLabel })}
         className={cn(
-          'group flex h-[34px] max-w-[160px] min-w-0 items-center gap-1 rounded-lg px-1.5 md:gap-1.5 md:px-2 text-sm font-medium text-fg-2 transition-colors hover:bg-s2 hover:text-fg',
+          'group flex h-[34px] max-w-[220px] min-w-0 items-center gap-1 rounded-lg px-1.5 text-sm font-medium text-fg-2 transition-colors hover:bg-s2 hover:text-fg md:gap-1.5 md:px-2',
           className,
         )}
       >
         <PathIcon d={ICONS.pin} size={15} className="shrink-0 text-fg-3 transition-colors group-hover:text-accent-text" />
-        <span className="truncate">{current}</span>
+        <span className="truncate">{buttonLabel}</span>
         <ChevronDown size={14} className="shrink-0 text-fg-3" />
       </button>
-      <ResponsiveDialog open={open} onOpenChange={toggle} title={t('cityPicker.title')} className="md:max-w-[640px] md:p-7">
-        <Form form={form} onSubmit={() => cities[0] && choose(cities[0])} role="search" className="mt-4">
+
+      <ResponsiveDialog open={open} onOpenChange={toggle} title={t('cityPicker.title')} className="md:max-w-[680px] md:p-7">
+        <Form
+          form={form}
+          role="search"
+          className="mt-4"
+          onSubmit={() => {
+            if (districtResults[0]) apply(districtResults[0].region, districtResults[0].slug);
+            else if (regionResults[0]) apply(regionResults[0], ALL_DISTRICTS);
+          }}
+        >
           <FormInput<SearchValues, 'q'>
             name="q"
             type="search"
@@ -66,34 +133,102 @@ export function CityPicker({ initialCity, className }: { initialCity: City; clas
             className="h-11 pr-10 pl-9 [&::-webkit-search-cancel-button]:hidden"
           />
         </Form>
-        <div className="mt-4 min-h-[180px] pb-[max(16px,env(safe-area-inset-bottom))] md:pb-0">
-          {cities.length > 0 ? (
-            <ul className="m-0 grid list-none grid-cols-2 gap-1 p-0 md:grid-cols-3">
-              {cities.map((item) => {
-                const selected = item === city;
-                return (
-                  <li key={item}>
-                    <button
-                      type="button"
-                      aria-pressed={selected}
-                      onClick={() => choose(item)}
-                      className={cn(
-                        'flex h-11 w-full items-center justify-between gap-2 rounded-lg px-3 text-left text-sm transition-colors',
-                        selected ? 'bg-accent-soft font-semibold text-accent-text' : 'text-fg hover:bg-s2',
-                      )}
-                    >
-                      <span className="truncate">{t(`cities.${item}`)}</span>
-                      {selected && <Check size={15} strokeWidth={2.5} className="shrink-0" />}
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
+
+        <div className="mt-4 max-h-[min(60vh,520px)] min-h-[180px] overflow-y-auto overscroll-contain pb-[max(16px,env(safe-area-inset-bottom))] md:pb-0">
+          {query ? (
+            regionResults.length + districtResults.length > 0 ? (
+              <ul className="m-0 grid list-none gap-1 p-0 md:grid-cols-2">
+                {regionResults.map((slug) => (
+                  <Option key={slug} onClick={() => setView(slug)} trailing={<ChevronRight size={15} className="shrink-0 text-fg-3" />}>
+                    <span className="truncate font-medium">{regionName(slug, locale)}</span>
+                  </Option>
+                ))}
+                {districtResults.map((district) => (
+                  <Option
+                    key={district.slug}
+                    selected={district.region === region && district.slug === activeDistrict}
+                    onClick={() => apply(district.region, district.slug)}
+                  >
+                    <span className="flex min-w-0 flex-col leading-tight">
+                      <span className="truncate">{label(district.slug, district.kind)}</span>
+                      <span className="truncate text-xs text-fg-3">{regionName(district.region, locale)}</span>
+                    </span>
+                  </Option>
+                ))}
+              </ul>
+            ) : (
+              <p className="m-0 grid min-h-[180px] place-items-center text-sm text-fg-3">{t('cityPicker.empty')}</p>
+            )
+          ) : view ? (
+            <>
+              <div className="mb-2 flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setView(null)}
+                  className="-ml-1.5 flex h-8 items-center gap-1 rounded-lg px-1.5 text-sm font-medium text-fg-2 transition-colors hover:bg-s2 hover:text-fg"
+                >
+                  <ChevronLeft size={16} />
+                  {t('cityPicker.back')}
+                </button>
+                <span className="text-fg-3">/</span>
+                <span className="truncate text-sm font-semibold">{regionName(view, locale)}</span>
+              </div>
+              <ul className="m-0 grid list-none grid-cols-2 gap-1 p-0 md:grid-cols-3">
+                <Option
+                  className="col-span-full"
+                  selected={view === region && activeDistrict === ALL_DISTRICTS}
+                  onClick={() => apply(view, ALL_DISTRICTS)}
+                >
+                  <span className="truncate font-medium">{t('districts.whole', { region: regionName(view, locale) })}</span>
+                </Option>
+                {districtsOf(view).map((district) => (
+                  <Option
+                    key={district.slug}
+                    selected={view === region && district.slug === activeDistrict}
+                    onClick={() => apply(view, district.slug)}
+                  >
+                    <span className="truncate">{label(district.slug, district.kind)}</span>
+                  </Option>
+                ))}
+              </ul>
+            </>
           ) : (
-            <p className="m-0 grid min-h-[180px] place-items-center text-sm text-fg-3">{t('cityPicker.empty')}</p>
+            <ul className="m-0 grid list-none grid-cols-2 gap-1 p-0 md:grid-cols-3">
+              {REGION_SLUGS.map((slug) => (
+                <Option
+                  key={slug}
+                  selected={slug === region}
+                  onClick={() => setView(slug)}
+                  trailing={<ChevronRight size={15} className="shrink-0 opacity-60" />}
+                >
+                  <span className="truncate">{regionName(slug, locale)}</span>
+                </Option>
+              ))}
+            </ul>
           )}
         </div>
       </ResponsiveDialog>
     </>
+  );
+}
+
+type OptionProps = { selected?: boolean; onClick: () => void; trailing?: ReactNode; className?: string; children: ReactNode };
+
+function Option({ selected = false, onClick, trailing, className, children }: OptionProps) {
+  return (
+    <li className={className}>
+      <button
+        type="button"
+        aria-pressed={selected}
+        onClick={onClick}
+        className={cn(
+          'flex min-h-11 w-full items-center justify-between gap-2 rounded-lg px-3 py-1.5 text-left text-sm transition-colors',
+          selected ? 'bg-accent-soft font-semibold text-accent-text' : 'text-fg hover:bg-s2',
+        )}
+      >
+        {children}
+        {trailing ?? (selected && <Check size={15} strokeWidth={2.5} className="shrink-0" />)}
+      </button>
+    </li>
   );
 }

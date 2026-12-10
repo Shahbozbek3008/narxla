@@ -1,6 +1,6 @@
 'use client';
 
-import { CATEGORIES, DISTRICTS, formatNumber, formatPhone, PRICE_UNITS, type MyMasterProfile, type PriceUnit } from '@e-master/api';
+import { CATEGORIES, districtsOf, formatNumber, formatPhone, PRICE_UNITS, regionOf, type MyMasterProfile, type PriceUnit } from '@e-master/api';
 import { Button, Form, FormChoiceGroup, FormInput, FormSelect, FormTextarea, Input, notify } from '@e-master/ui';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslations } from 'next-intl';
@@ -12,7 +12,8 @@ import { FormMediaField } from '@/features/upload-media/form-media-field';
 import { saveProfileAction } from '@/server/actions/profile';
 import { FormSection } from '@/shared/form-section';
 import { ICONS } from '@/shared/icons';
-import { useDistrictName } from '@/shared/use-district-names';
+import { useRegion } from '@/shared/region';
+import { useDistrictLabel, useDistrictName } from '@/shared/use-district-names';
 import { useErrorMessage } from '@/shared/use-error-message';
 import {
   createMasterProfileSchema,
@@ -41,6 +42,8 @@ export function MasterProfileForm({ profile, name, phone }: MasterProfileFormPro
   const router = useRouter();
   const errorMessage = useErrorMessage();
   const districtName = useDistrictName();
+  const districtLabel = useDistrictLabel();
+  const { region: selectedRegion } = useRegion();
   const [pending, startTransition] = useTransition();
   const schema = useMemo(
     () => createMasterProfileSchema({ name: t('profile.errorName'), price: t('profile.errorPrice'), districts: t('profile.errorDistricts') }),
@@ -51,7 +54,13 @@ export function MasterProfileForm({ profile, name, phone }: MasterProfileFormPro
   const photos = media.filter((item) => item.kind === 'PHOTO').length;
 
   const categoryOptions = useMemo(() => CATEGORIES.map((category) => ({ value: category, label: t(`categories.${category}`) })), [t]);
-  const districtOptions = useMemo(() => DISTRICTS.map(({ slug }) => ({ value: slug, label: districtName(slug) })), [districtName]);
+  // A master works within one region: the one their saved districts are in, else the visitor's current region.
+  const workRegion = profile?.districts.map(regionOf).find(Boolean) ?? selectedRegion;
+  const districtOptions = useMemo(
+    () =>
+      districtsOf(workRegion).map(({ slug, kind }) => ({ value: slug, label: kind === 'city' ? districtLabel(slug) : districtName(slug) })),
+    [workRegion, districtName, districtLabel],
+  );
   const unitOptions = useMemo(() => PRICE_UNITS.map((unit) => ({ value: unit, label: t('common.currencyPer', { unit: t(`units.${unit}`) }) })), [t]);
 
   const submit = (values: MasterProfileValues) =>

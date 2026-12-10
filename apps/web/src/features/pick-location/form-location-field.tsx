@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl';
 import { useMemo, useState, type ComponentProps } from 'react';
 import type { FieldPath, FieldValues } from 'react-hook-form';
 import { ICONS } from '@/shared/icons';
-import { useDistrictName } from '@/shared/use-district-names';
+import { useDistrictLabel } from '@/shared/use-district-names';
 import { MapView, type MapMarker } from '@/widgets/map/map-view';
 
 const PIN_ZOOM = 15;
@@ -32,7 +32,7 @@ export function FormLocationField<T extends FieldValues, N extends FieldPath<T>>
   ...props
 }: FormLocationFieldProps<T, N>) {
   const t = useTranslations();
-  const districtName = useDistrictName();
+  const districtLabel = useDistrictLabel();
   const [focus, setFocus] = useState(0);
   const [locating, setLocating] = useState(false);
   const { field, error, aria, ref: mergedRef } = useFormControl<T, N>({ name, control, rules, defaultValue, shouldUnregister, disabled }, { id, ref });
@@ -65,7 +65,7 @@ export function FormLocationField<T extends FieldValues, N extends FieldPath<T>>
   };
 
   const status = point
-    ? t('postJob.pinSet', { district: t('districts.suffix', { name: districtName(nearestDistrict(point).slug) }) })
+    ? t('postJob.pinSet', { district: districtLabel(nearestDistrict(point).slug) })
     : t('postJob.pinHint');
 
   return (

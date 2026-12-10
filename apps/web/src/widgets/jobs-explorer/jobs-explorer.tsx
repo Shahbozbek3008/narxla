@@ -9,6 +9,7 @@ import { JobCard } from '@/entities/job/job-card';
 import { useAuth } from '@/features/auth';
 import { ICONS } from '@/shared/icons';
 import { ROUTES } from '@/shared/routes';
+import { useRegion } from '@/shared/region';
 import { useDistrictName } from '@/shared/use-district-names';
 import { MapNotice } from '@/widgets/map/map-notice';
 import { MapView, type MapMarker } from '@/widgets/map/map-view';
@@ -19,7 +20,8 @@ type JobsExplorerProps = { jobs: JobSummary[]; now: number; district: string; fi
 
 export function JobsExplorer({ jobs, now, district, filtered }: JobsExplorerProps) {
   const t = useTranslations();
-  const districtName = useDistrictName();
+  const { region } = useRegion();
+  const districtName = useDistrictName(region);
   const router = useRouter();
   const { viewer, openAuth } = useAuth();
   const [view, setView] = useState<View>('list');

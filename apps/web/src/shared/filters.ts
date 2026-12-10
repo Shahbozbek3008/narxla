@@ -1,4 +1,4 @@
-import { ALL_DISTRICTS, isCategory, isDistrict, type Category } from '@e-master/api';
+import { ALL_DISTRICTS, isCategory, isDistrictIn, type Category, type RegionSlug } from '@e-master/api';
 
 export type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -12,12 +12,13 @@ const toSlug = (category: Category) => category.toLowerCase().replace(/_/g, '-')
 
 const fromSlug = (slug: string) => slug.toUpperCase().replace(/-/g, '_');
 
-export function parseFilters(params: SearchParams): CatalogFilters {
+/** A district from another region (stale link, region just switched) falls back to the whole region. */
+export function parseFilters(params: SearchParams, region: RegionSlug): CatalogFilters {
   const category = fromSlug(first(params[FILTER_KEYS.category]));
   const district = first(params[FILTER_KEYS.district]);
   return {
     category: isCategory(category) ? category : null,
-    district: isDistrict(district) ? district : ALL_DISTRICTS,
+    district: isDistrictIn(region, district) ? district : ALL_DISTRICTS,
     q: first(params[FILTER_KEYS.q]).slice(0, 80),
   };
 }

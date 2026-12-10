@@ -66,13 +66,13 @@ export function PreloaderController() {
     let current =
       Number.parseFloat(getComputedStyle(stage).getPropertyValue("--em-p")) ||
       0;
-    let target = Math.max(current, 45); // hydrated
+    let target = Math.max(current, 45);
     stage.style.setProperty("--em-p", String(Math.round(current)));
     el.dataset.state = "js";
 
     const tick = () => {
       if (disposed) return;
-      if (target < 100) target = Math.min(94, target + 0.04); // keep creeping while we wait
+      if (target < 100) target = Math.min(94, target + 0.04);
       current += (target - current) * (target === 100 ? 0.14 : 0.06);
       if (target === 100 && 100 - current < 0.6) current = 100;
       stage.style.setProperty("--em-p", String(Math.round(current)));

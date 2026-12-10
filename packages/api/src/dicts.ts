@@ -1,4 +1,4 @@
-import type { Category, GeoPoint, JobStatus, ModStatus, PriceUnit, RejectReason, ReportReason, ReportStatus } from './model';
+import type { Category, JobStatus, ModStatus, PriceUnit, RejectReason, ReportReason, ReportStatus } from './model';
 
 export const CATEGORIES: Category[] = ['TILING', 'ELECTRICAL', 'PLUMBING', 'DRYWALL', 'PAINTING', 'AIR_CONDITIONING'];
 
@@ -15,61 +15,6 @@ export const CATEGORY_ICONS: Record<Category, string> = {
 export const ALL_CATEGORIES_ICON = 'M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z';
 
 export const isCategory = (value: string): value is Category => (CATEGORIES as string[]).includes(value);
-
-export type District = { slug: string; center: GeoPoint };
-
-export const DISTRICTS: District[] = [
-  { slug: 'yunusobod', center: { lat: 41.364, lng: 69.287 } },
-  { slug: 'chilonzor', center: { lat: 41.276, lng: 69.204 } },
-  { slug: 'mirzo-ulugbek', center: { lat: 41.325, lng: 69.334 } },
-  { slug: 'yakkasaroy', center: { lat: 41.288, lng: 69.256 } },
-  { slug: 'olmazor', center: { lat: 41.345, lng: 69.215 } },
-  { slug: 'sergeli', center: { lat: 41.226, lng: 69.22 } },
-  { slug: 'yashnobod', center: { lat: 41.3, lng: 69.335 } },
-  { slug: 'mirobod', center: { lat: 41.29, lng: 69.285 } },
-];
-
-export const ALL_DISTRICTS = 'all';
-
-export const CITIES = [
-  'tashkent',
-  'samarkand',
-  'khorezm',
-  'bukhara',
-  'termez',
-  'surkhandarya',
-  'andijan',
-  'syrdarya',
-  'margilan',
-  'jizzakh',
-  'fergana',
-  'nukus',
-  'kashkadarya',
-  'karakalpakstan',
-  'khiva',
-  'navoi',
-  'tashkent-region',
-  'keles',
-  'namangan',
-  'kokand',
-  'gazalkent',
-] as const;
-
-export type City = (typeof CITIES)[number];
-
-export const DEFAULT_CITY: City = 'tashkent';
-
-export const CITY_COOKIE = 'em-city';
-
-export const resolveCity = (value: string | null | undefined): City =>
-  (CITIES as readonly string[]).includes(value ?? '') ? (value as City) : DEFAULT_CITY;
-
-export const isDistrict = (value: string) => DISTRICTS.some((item) => item.slug === value);
-
-export function nearestDistrict(point: GeoPoint) {
-  const distance = (district: District) => Math.hypot(district.center.lat - point.lat, district.center.lng - point.lng);
-  return [...DISTRICTS].sort((a, b) => distance(a) - distance(b))[0]!;
-}
 
 export const PRICE_UNITS: PriceUnit[] = ['SQUARE_METER', 'PIECE', 'POINT', 'DAY', 'METER'];
 

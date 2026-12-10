@@ -122,8 +122,8 @@ export type JobInput = {
   mediaIds: string[];
 };
 
-export type MastersQuery = { category?: Category; district?: DistrictSlug; q?: string; cursor?: string };
-export type JobsQuery = { category?: Category; district?: DistrictSlug; cursor?: string };
+export type MastersQuery = { region?: string; category?: Category; district?: DistrictSlug; q?: string; cursor?: string };
+export type JobsQuery = { region?: string; category?: Category; district?: DistrictSlug; cursor?: string };
 
 export type Page<T> = { items: T[]; nextCursor: string | null; total: number };
 

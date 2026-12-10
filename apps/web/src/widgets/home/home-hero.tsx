@@ -2,6 +2,8 @@
 
 import {
   ALL_DISTRICTS,
+  regionName,
+  type GeoLocale,
   type JobSummary,
   type MasterSummary,
 } from "@e-master/api";
@@ -19,7 +21,8 @@ import {
   type SelectTriggerState,
 } from "@e-master/ui";
 import { ChevronDown } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { useRegion } from "@/shared/region";
 import { useState, type ComponentProps, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
 import { useRouter } from "@/i18n/navigation";
@@ -77,6 +80,8 @@ type HomeHeroProps = { master?: MasterSummary; job?: JobSummary; now: number };
 
 export function HomeHero({ master, job, now }: HomeHeroProps) {
   const t = useTranslations();
+  const locale = useLocale() as GeoLocale;
+  const { region } = useRegion();
   const router = useRouter();
   const [mode, setMode] = useState<Mode>("owner");
   const categoryOptions = useCategoryOptions();
@@ -111,7 +116,9 @@ export function HomeHero({ master, job, now }: HomeHeroProps) {
       <div className="relative min-w-0">
         <BlurFade className="relative inline-flex h-7 items-center gap-2 rounded-full border border-line-2 bg-s1 px-3 text-[13px]">
           <span className="size-1.5 animate-pulse-ok rounded-full bg-ok" />
-          <AnimatedShinyText>{t("home.badge")}</AnimatedShinyText>
+          <AnimatedShinyText>
+            {t("home.badge", { region: regionName(region, locale, "short") })}
+          </AnimatedShinyText>
         </BlurFade>
         <h1 className="relative mx-auto mt-5 mb-0 max-w-[800px] font-display text-[clamp(36px,6.4vw,68px)] leading-[1.02] font-semibold tracking-[-0.05em] text-balance lg:mx-0 lg:max-w-[640px] lg:text-[clamp(44px,5vw,68px)]">
           <TextAnimate

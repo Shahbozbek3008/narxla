@@ -1,4 +1,4 @@
-import { CITY_COOKIE, resolveCity } from '@e-master/api';
+import { REGION_COOKIE, resolveRegion } from '@e-master/api';
 import { LOCALES } from '@e-master/i18n';
 import { Preloader, PRELOADER_COOKIE, resolveTheme, THEME_COOKIE } from '@e-master/ui';
 import type { Metadata, Viewport } from 'next';
@@ -52,22 +52,22 @@ export default async function LocaleLayout({ children, params }: LayoutProps) {
   setRequestLocale(locale);
   const [store, viewer, t] = await Promise.all([cookies(), getViewer(), getTranslations('ui.preloader')]);
   const theme = resolveTheme(store.get(THEME_COOKIE)?.value);
-  const city = resolveCity(store.get(CITY_COOKIE)?.value);
+  const region = resolveRegion(store.get(REGION_COOKIE)?.value);
 
   return (
     <html lang={locale} data-theme={theme} className={`${geist.variable} ${inter.variable} ${geistMono.variable}`} suppressHydrationWarning>
       <body className="bg-bg pb-[72px] font-sans text-fg antialiased md:pb-0">
         {!store.has(PRELOADER_COOKIE) && <Preloader label={t('label')} />}
         <NextIntlClientProvider>
-          <Providers viewer={viewer}>
+          <Providers viewer={viewer} region={region}>
             {/* Mobile-only location strip above the header: the bar itself is too tight.
                 Not sticky — it scrolls away and the header sticks to the top. */}
             <div className="border-b border-line bg-bg-2 md:hidden">
               <div className="page-x flex h-9 items-center">
-                <CityPicker initialCity={city} className="-ml-1.5 h-[30px] max-w-full text-[13px]" />
+                <CityPicker className="-ml-1.5 h-[30px] max-w-full text-[13px]" />
               </div>
             </div>
-            <SiteHeader city={city} />
+            <SiteHeader />
             <main className="page-x pt-[clamp(20px,3vw,32px)] pb-12">{children}</main>
             <SiteFooter />
             <MobileTabBar />

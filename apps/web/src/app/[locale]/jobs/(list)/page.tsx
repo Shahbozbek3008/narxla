@@ -4,6 +4,7 @@ import { getTranslations } from 'next-intl/server';
 import { CatalogFilters } from '@/features/catalog-filters/catalog-filters';
 import { CatalogResults, CatalogTransition } from '@/features/catalog-filters/catalog-transition';
 import { getApi, getViewer } from '@/server/api';
+import { readRegion } from '@/server/region';
 import { activeFilterCount, parseFilters, toQuery, type SearchParams } from '@/shared/filters';
 import { requestTime } from '@/server/clock';
 import { JobsExplorer } from '@/widgets/jobs-explorer/jobs-explorer';
@@ -15,8 +16,9 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function JobsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const [t, params, viewer] = await Promise.all([getTranslations(), searchParams, getViewer()]);
-  const filters = parseFilters(params);
-  const page = await (await getApi()).jobs.list(toQuery(filters));
+  const region = await readRegion();
+  const filters = parseFilters(params, region);
+  const page = await (await getApi()).jobs.list({ ...toQuery(filters), region });
 
   return (
     <BlurFade>

@@ -2,6 +2,7 @@ import { avatarColor, initialsOf, type AdminKind, type AdminRecord } from '@e-ma
 import { relativeTime } from '@e-master/i18n';
 import { useTranslations } from 'use-intl';
 import { useCallback } from 'react';
+import { useDistrictName } from '@/shared/lib/use-district-name';
 
 export type RecordVisual = { kind: 'avatar'; initials: string; color: string } | { kind: 'thumb'; url: string | null } | { kind: 'flag' };
 
@@ -9,11 +10,12 @@ export type RecordSummary = { title: string; subtitle: string; visual: RecordVis
 
 export function useRecordSummary(now: number) {
   const t = useTranslations();
+  const districtName = useDistrictName();
   const ago = useCallback((iso: string) => {
     const value = relativeTime(iso, now);
     return t(value.key, { count: value.count });
   }, [t, now]);
-  const districts = useCallback((slugs: string[]) => slugs.map((slug) => t(`districts.${slug}` as never)).join(', '), [t]);
+  const districts = useCallback((slugs: string[]) => slugs.map(districtName).join(', '), [districtName]);
 
   return useCallback(
     <K extends AdminKind>(kind: K, record: AdminRecord[K]): RecordSummary => {
@@ -30,7 +32,7 @@ export function useRecordSummary(now: number) {
         const cover = job.media[0];
         return {
           title: job.title,
-          subtitle: `${job.ownerName} · ${t(`districts.${job.district}` as never)} · ${ago(job.createdAt)}`,
+          subtitle: `${job.ownerName} · ${districtName(job.district)} · ${ago(job.createdAt)}`,
           visual: { kind: 'thumb', url: cover ? (cover.kind === 'VIDEO' ? cover.posterUrl : cover.url) : null },
         };
       }
@@ -50,6 +52,6 @@ export function useRecordSummary(now: number) {
         visual: { kind: 'avatar', initials: initialsOf(name), color: avatarColor(user.id) },
       };
     },
-    [t, ago, districts],
+    [t, ago, districts, districtName],
   );
 }

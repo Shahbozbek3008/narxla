@@ -1,9 +1,10 @@
+import { CATEGORIES, JOB_LIFETIME_DAYS } from "../../dicts";
 import {
   ALL_DISTRICTS,
-  CATEGORIES,
-  JOB_LIFETIME_DAYS,
+  DEFAULT_REGION,
   nearestDistrict,
-} from "../../dicts";
+  regionOf,
+} from "../../regions";
 import { approximatePoint } from "../../geo";
 import type {
   CatalogPage,
@@ -208,13 +209,14 @@ export function createMockPublicApi(token: string | null): PublicApi {
       },
     },
     masters: {
-      list: async ({ category, district, q, cursor }) => {
+      list: async ({ region, category, district, q, cursor }) => {
         const term = q?.trim().toLowerCase();
         const rows = db.masters
           .filter(
             (row) =>
               row.status === "ACTIVE" && userOf(row.userId).status === "ACTIVE",
           )
+          .filter((row) => !region || masterInRegion(row.districts, region))
           .filter(
             (row) =>
               !district ||
@@ -249,10 +251,11 @@ export function createMockPublicApi(token: string | null): PublicApi {
       },
     },
     jobs: {
-      list: async ({ category, district, cursor }) => {
+      list: async ({ region, category, district, cursor }) => {
         const exact = viewer() !== null;
         const rows = db.jobs
           .filter((row) => row.status === "ACTIVE")
+          .filter((row) => !region || regionOf(row.district) === region)
           .filter(
             (row) =>
               !district ||
@@ -435,4 +438,13 @@ export function createMockPublicApi(token: string | null): PublicApi {
       },
     },
   };
+}
+
+/**
+ * A master serves a region when any of their districts lies in it. Mock rows that only say "all"
+ * predate regions and are all Tashkent masters, so they count for the default region.
+ */
+function masterInRegion(districts: string[], region: string) {
+  if (districts.some((slug) => regionOf(slug) === region)) return true;
+  return districts.includes(ALL_DISTRICTS) && region === DEFAULT_REGION;
 }

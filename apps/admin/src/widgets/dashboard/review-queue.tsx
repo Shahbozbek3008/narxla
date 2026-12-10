@@ -5,11 +5,13 @@ import { AnimatePresence } from 'motion/react';
 import * as m from 'motion/react-m';
 import { useTranslations } from 'use-intl';
 import { useQueue } from '@/entities/stats';
+import { useDistrictName } from '@/shared/lib/use-district-name';
 import { useNow } from '@/shared/lib/use-now';
 import { useReviewTarget } from '@/shared/lib/use-review-target';
 
 function useQueueText() {
   const t = useTranslations();
+  const districtName = useDistrictName();
   const now = useNow();
   return (item: QueueItem) => {
     const ago = relativeTime(item.createdAt, now);
@@ -17,11 +19,11 @@ function useQueueText() {
     if (item.kind === 'masters') {
       return {
         title: item.name,
-        subtitle: `${t(`categories.${item.category}`)} · ${item.districts.map((slug) => t(`districts.${slug}` as never)).join(', ')}`,
+        subtitle: `${t(`categories.${item.category}`)} · ${item.districts.map(districtName).join(', ')}`,
       };
     }
     if (item.kind === 'jobs')
-      return { title: item.title, subtitle: `${item.ownerName} · ${t(`districts.${item.district}` as never)} · ${when}` };
+      return { title: item.title, subtitle: `${item.ownerName} · ${districtName(item.district)} · ${when}` };
     return { title: item.targetTitle, subtitle: `${t(`reportReasons.${item.reason}`)} · ${when}` };
   };
 }

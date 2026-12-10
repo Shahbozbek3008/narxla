@@ -1,6 +1,6 @@
 'use client';
 
-import { avatarColor, initialsOf, type City } from '@e-master/api';
+import { avatarColor, initialsOf } from '@e-master/api';
 import { Button, cn, Logo, PathIcon, ThemeToggle } from '@e-master/ui';
 import { useTranslations } from 'next-intl';
 import { Link, usePathname } from '@/i18n/navigation';
@@ -10,7 +10,7 @@ import { LocaleSwitcher } from '@/features/locale-switcher/locale-switcher';
 import { ICONS } from '@/shared/icons';
 import { ROUTES } from '@/shared/routes';
 
-export function SiteHeader({ city }: { city: City }) {
+export function SiteHeader() {
   const t = useTranslations('nav');
   const pathname = usePathname();
   const { viewer, openAuth, goPostJob } = useAuthGate();
@@ -27,7 +27,7 @@ export function SiteHeader({ city }: { city: City }) {
             <Logo />
           </Link>
           {/* On mobile the picker lives above the page content (see layout) — the bar is too tight. */}
-          <CityPicker initialCity={city} className="max-md:hidden" />
+          <CityPicker className="max-md:hidden" />
         </div>
         <nav aria-label={t('main')} className="hidden self-stretch md:flex">
           {tabs.map((tab) => {

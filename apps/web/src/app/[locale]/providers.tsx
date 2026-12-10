@@ -1,11 +1,12 @@
 'use client';
 
 import { ProgressProvider } from '@bprogress/next/app';
-import type { SessionUser } from '@e-master/api';
+import type { RegionSlug, SessionUser } from '@e-master/api';
 import { MotionProvider, Toaster, UiTextProvider } from '@e-master/ui';
 import { useTranslations } from 'next-intl';
 import { Suspense, useMemo, type ReactNode } from 'react';
 import { AuthDialog, AuthProvider, AuthUrlTrigger } from '@/features/auth';
+import { RegionProvider } from '@/shared/region';
 
 function UiTextBridge({ children }: { children: ReactNode }) {
   const t = useTranslations('ui');
@@ -23,11 +24,12 @@ function UiTextBridge({ children }: { children: ReactNode }) {
   return <UiTextProvider value={value}>{children}</UiTextProvider>;
 }
 
-export function Providers({ viewer, children }: { viewer: SessionUser | null; children: ReactNode }) {
+export function Providers({ viewer, region, children }: { viewer: SessionUser | null; region: RegionSlug; children: ReactNode }) {
   return (
     <ProgressProvider color="var(--accent)" height="2px" options={{ showSpinner: false }} delay={120} shallowRouting>
       <MotionProvider>
         <UiTextBridge>
+          <RegionProvider initial={region}>
           <AuthProvider viewer={viewer}>
             {children}
             <AuthDialog />
@@ -36,6 +38,7 @@ export function Providers({ viewer, children }: { viewer: SessionUser | null; ch
             </Suspense>
             <Toaster />
           </AuthProvider>
+          </RegionProvider>
         </UiTextBridge>
       </MotionProvider>
     </ProgressProvider>

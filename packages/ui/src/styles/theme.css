@@ -71,6 +71,7 @@
   --animate-side-out: side-out 0.3s var(--ease-sheet) both;
   --animate-pop-in: pop-in 0.28s var(--ease-out) both;
   --animate-pop-out: fade-out 0.16s ease both;
+  --animate-count-tick: count-tick 0.32s var(--ease-out) both;
   --animate-indeterminate: indeterminate 1.1s var(--ease-out) infinite;
   --animate-rippling: rippling var(--duration) ease-out;
   --animate-shiny-text: shiny-text 8s infinite;
@@ -120,6 +121,13 @@
   from {
     opacity: 0;
     transform: translateY(-4px) scale(0.98);
+  }
+}
+
+@keyframes count-tick {
+  from {
+    opacity: 0;
+    transform: translateY(60%);
   }
 }
 

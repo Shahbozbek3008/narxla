@@ -426,6 +426,10 @@ export const en: Messages = {
   },
   map: {
     twoFingers: 'Use two fingers to move the map',
+    zoomIn: 'Zoom in',
+    zoomOut: 'Zoom out',
+    showAll: 'Show all',
+    recenter: 'Back to pin',
   },
   notFound: {
     title: 'Page not found',

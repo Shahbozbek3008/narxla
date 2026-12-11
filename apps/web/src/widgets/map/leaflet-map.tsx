@@ -3,9 +3,10 @@
 import { APPROXIMATE_RADIUS_METERS, DEFAULT_REGION, getRegion } from '@e-master/api';
 import { useDocumentTheme, useIsMobile } from '@e-master/ui';
 import L from 'leaflet';
+import { Minus, Plus, Scan } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
-import { Circle, MapContainer, Marker, TileLayer, useMap, useMapEvents, ZoomControl } from 'react-leaflet';
+import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { AttributionControl, Circle, MapContainer, Marker, TileLayer, useMap, useMapEvents } from 'react-leaflet';
 import { useRegion } from '@/shared/region';
 import type { MapMarker, MapViewProps } from './types';
 
@@ -18,23 +19,26 @@ const HINT_MS = 1400;
 
 const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
 
-const glyphHtml = (path: string, active: boolean) =>
-  `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;color:${active ? 'var(--on-accent)' : 'var(--accent-text)'}"><path d="${escapeHtml(path)}"/></svg>`;
+const LEAFLET_CREDIT = '<a href="https://leafletjs.com" target="_blank" rel="noopener noreferrer">Leaflet</a>';
 
-const pillHtml = (label: string, icon: string | undefined, active: boolean) =>
-  `<div style="position:absolute;transform:translate(-50%,-50%);height:26px;padding:0 10px 0 ${icon ? 8 : 10}px;gap:5px;border-radius:999px;display:flex;align-items:center;white-space:nowrap;font:600 12px/1 var(--font-inter),Inter,system-ui,sans-serif;background:${active ? 'var(--accent)' : 'var(--s1)'};color:${active ? 'var(--on-accent)' : 'var(--fg)'};border:1px solid ${active ? 'var(--accent)' : 'var(--line-2)'};box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer;${active ? 'scale:1.1;animation:pill-pop .32s cubic-bezier(.16,1,.3,1)' : ''}">${icon ? glyphHtml(icon, active) : ''}${escapeHtml(label)}</div>`;
+const glyphHtml = (path: string) =>
+  `<svg class="map-pin__icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${escapeHtml(path)}"/></svg>`;
 
-const DOT_HTML =
-  '<div style="position:absolute;transform:translate(-50%,-50%);width:20px;height:20px;border-radius:999px;background:var(--accent);border:3px solid #fff;box-shadow:0 2px 10px rgba(0,0,0,.45)"></div>';
+// A price tag whose tail points at the spot, so the tag never hides the approximate-area circle under it.
+const pinHtml = (label: string, icon: string | undefined, active: boolean) =>
+  `<div class="map-pin${active ? ' is-active' : ''}"><div class="map-pin__tag${icon ? ' has-icon' : ''}">${icon ? glyphHtml(icon) : ''}${escapeHtml(label)}</div><div class="map-pin__tail"></div></div>`;
+
+const DOT_HTML = '<div class="map-dot"></div>';
 
 const FIT_PADDING_X = 64;
-const FIT_PADDING_TOP = 80;
+// Room for the notice at the top plus the tag that rises above each point.
+const FIT_PADDING_TOP = 104;
 const FIT_PADDING_BOTTOM = 32;
 
 const offscreenBelow = (container: HTMLElement) => Math.max(0, container.getBoundingClientRect().bottom - window.innerHeight);
 
 const iconFor = (marker: MapMarker) =>
-  L.divIcon({ className: '', iconSize: [0, 0], html: marker.label ? pillHtml(marker.label, marker.icon, !!marker.active) : DOT_HTML });
+  L.divIcon({ className: '', iconSize: [0, 0], html: marker.label ? pinHtml(marker.label, marker.icon, !!marker.active) : DOT_HTML });
 
 function ThemedTiles() {
   const theme = useDocumentTheme();
@@ -122,6 +126,59 @@ function BackgroundClick({ onClick }: { onClick: () => void }) {
   return null;
 }
 
+function ControlButton({ label, disabled, onClick, children }: { label: string; disabled?: boolean; onClick: () => void; children: ReactNode }) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      disabled={disabled}
+      onClick={onClick}
+      className="grid size-9 place-items-center text-fg-2 transition-colors duration-150 hover:bg-s3 hover:text-fg focus-visible:relative focus-visible:z-10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent active:bg-s3 disabled:pointer-events-none disabled:opacity-35 md:size-8"
+    >
+      {children}
+    </button>
+  );
+}
+
+const CONTROL_GROUP = 'flex flex-col overflow-hidden rounded-[10px] border border-line-2 bg-s1 shadow-2';
+
+function MapControls({ markers, zoom }: Pick<MapViewProps, 'markers' | 'zoom'>) {
+  const t = useTranslations('map');
+  const map = useMap();
+  const ref = useRef<HTMLDivElement>(null);
+  const [level, setLevel] = useState(() => map.getZoom());
+  useMapEvents({ zoomend: () => setLevel(map.getZoom()) });
+
+  // Clicks and wheel on the controls must not reach the map (no stray map clicks or double-click zoom).
+  useEffect(() => {
+    if (!ref.current) return;
+    L.DomEvent.disableClickPropagation(ref.current);
+    L.DomEvent.disableScrollPropagation(ref.current);
+  }, []);
+
+  return (
+    <div ref={ref} className="absolute top-3 right-3 z-[800] flex flex-col gap-2">
+      <div className={CONTROL_GROUP}>
+        <ControlButton label={t('zoomIn')} disabled={level >= map.getMaxZoom()} onClick={() => map.zoomIn()}>
+          <Plus size={16} strokeWidth={1.75} />
+        </ControlButton>
+        <span aria-hidden className="mx-2 h-px bg-line" />
+        <ControlButton label={t('zoomOut')} disabled={level <= map.getMinZoom()} onClick={() => map.zoomOut()}>
+          <Minus size={16} strokeWidth={1.75} />
+        </ControlButton>
+      </div>
+      {markers.length > 0 && (
+        <div className={CONTROL_GROUP}>
+          <ControlButton label={markers.length > 1 ? t('showAll') : t('recenter')} onClick={() => frameMarkers(map, markers, zoom)}>
+            <Scan size={16} strokeWidth={1.75} />
+          </ControlButton>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function TwoFingerHint() {
   const t = useTranslations('map');
   const map = useMap();
@@ -174,12 +231,14 @@ export default function LeafletMap({
       center={[center.lat, center.lng]}
       zoom={region === DEFAULT_REGION ? CITY_ZOOM : REGION_ZOOM}
       zoomControl={false}
+      attributionControl={false}
       zoomSnap={0.25}
       scrollWheelZoom={!mobile}
       dragging={!touch}
       className={`absolute inset-0 z-0 ${pickable ? 'cursor-crosshair' : ''}`}
     >
-      <ZoomControl position="topright" />
+      <AttributionControl position="bottomright" prefix={LEAFLET_CREDIT} />
+      <MapControls markers={markers} zoom={zoom} />
       <ThemedTiles />
       <Viewport markers={markers} fitKey={fitKey} zoom={zoom} />
       {followActive && <ActiveFollower markers={markers} />}
@@ -192,7 +251,14 @@ export default function LeafletMap({
             <Circle
               center={[marker.point.lat, marker.point.lng]}
               radius={APPROXIMATE_RADIUS_METERS}
-              pathOptions={{ color: AMBER, weight: 1, fillColor: AMBER, fillOpacity: marker.active ? 0.25 : 0.12 }}
+              pathOptions={{
+                color: AMBER,
+                weight: 1,
+                opacity: marker.active ? 0.9 : 0.5,
+                dashArray: '3 4',
+                fillColor: AMBER,
+                fillOpacity: marker.active ? 0.2 : 0.08,
+              }}
             />
           )}
           <Marker

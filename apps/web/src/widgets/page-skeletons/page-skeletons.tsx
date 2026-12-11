@@ -94,7 +94,7 @@ export function JobsSkeleton() {
             ))}
           </div>
         </div>
-        <Skeleton className="hidden h-[calc(100dvh-149px)] rounded-xl md:block" />
+        <Skeleton className="hidden h-[clamp(400px,calc(100dvh-220px),580px)] rounded-xl md:block" />
       </div>
     </div>
   );

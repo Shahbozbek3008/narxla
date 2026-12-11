@@ -426,6 +426,10 @@ export const ru: Messages = {
   },
   map: {
     twoFingers: 'Используйте два пальца, чтобы двигать карту',
+    zoomIn: 'Приблизить',
+    zoomOut: 'Отдалить',
+    showAll: 'Показать все',
+    recenter: 'Вернуться к метке',
   },
   notFound: {
     title: 'Страница не найдена',

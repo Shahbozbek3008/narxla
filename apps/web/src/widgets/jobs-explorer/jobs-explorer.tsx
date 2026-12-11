@@ -148,7 +148,7 @@ export function JobsExplorer({ initial, query, filters, now }: JobsExplorerProps
 
           <div
             className={cn(
-              'relative isolate h-[calc(100dvh-300px)] min-h-[320px] overflow-hidden rounded-xl border border-line bg-s2 md:sticky md:top-[133px] md:h-[calc(100dvh-149px)]',
+              'relative isolate h-[calc(100dvh-300px)] min-h-[320px] overflow-hidden rounded-xl border border-line bg-s2 md:sticky md:top-[133px] md:h-[clamp(400px,calc(100dvh-220px),580px)]',
               mobileView === 'map' ? 'block' : 'hidden',
               mapOpen ? 'md:block' : 'md:hidden',
             )}

@@ -425,6 +425,10 @@ export const uz = {
   },
   map: {
     twoFingers: 'Xaritani surish uchun ikki barmoqdan foydalaning',
+    zoomIn: 'Yaqinlashtirish',
+    zoomOut: 'Uzoqlashtirish',
+    showAll: 'Hammasini ko‘rsatish',
+    recenter: 'Joyga qaytish',
   },
   notFound: {
     title: 'Sahifa topilmadi',

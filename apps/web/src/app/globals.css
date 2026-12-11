@@ -27,34 +27,135 @@ body {
   background: var(--s2);
 }
 
-.leaflet-control-zoom.leaflet-bar {
-  border: 1px solid var(--line-2);
-  border-radius: 10px;
-  overflow: hidden;
-  box-shadow: var(--sh-2);
+/* At fractional zoom (zoomSnap .25) Chromium antialiases each tile's edge on its own, leaving hairline
+   seams; adding the two half-transparent edges together makes them opaque again (Leaflet 2 does the same).
+   Isolating each layer keeps the labels layer from adding onto the base. */
+.leaflet-layer {
+  isolation: isolate;
 }
 
-.leaflet-control-zoom.leaflet-bar a {
-  width: 32px;
-  height: 32px;
-  line-height: 30px;
-  background: var(--s1);
-  color: var(--fg);
-  border-bottom-color: var(--line);
+.leaflet-container img.leaflet-tile {
+  mix-blend-mode: plus-lighter;
 }
 
-.leaflet-control-zoom.leaflet-bar a:hover {
-  background: var(--s3);
+/* Basemaps recede so the amber tags carry the map: the dark one is pulled from neutral gray
+   into the app's Night navy, the light one keeps every street name but drops the loud road colors. */
+.leaflet-tile-pane {
+  filter: saturate(0.1) contrast(0.92) brightness(1.03);
 }
 
-.leaflet-control-attribution {
-  background: var(--nav) !important;
-  color: var(--fg-3) !important;
+[data-theme='dark'] .leaflet-tile-pane {
+  filter: sepia(0.45) hue-rotate(170deg) saturate(1.5) brightness(0.72) contrast(1.05);
+}
+
+.leaflet-control-attribution.leaflet-control {
+  margin: 0;
+  padding: 2px 8px;
+  border-top-left-radius: 8px;
+  background: var(--nav);
+  color: var(--fg-3);
   font-size: 10px;
+  line-height: 14px;
+  backdrop-filter: blur(8px);
 }
 
 .leaflet-control-attribution a {
-  color: var(--fg-2) !important;
+  color: var(--fg-2);
+}
+
+.map-pin {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translate(-50%, calc(-100% - 2px));
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 4px 8px rgb(0 0 0 / 0.28));
+  cursor: pointer;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.map-pin:hover {
+  transform: translate(-50%, calc(-100% - 4px));
+}
+
+.map-pin__tag {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 11px;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  background: var(--s1);
+  color: var(--fg);
+  font: 600 12px/1 var(--font-inter), Inter, system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    color 0.15s;
+}
+
+.map-pin__tag.has-icon {
+  padding-left: 8px;
+}
+
+.map-pin__icon {
+  flex-shrink: 0;
+  color: var(--accent-text);
+}
+
+/* A rotated square drawn after the tag covers the tag's bottom border, so tag and tail read as one shape. */
+.map-pin__tail {
+  width: 8px;
+  height: 8px;
+  margin-top: -5px;
+  rotate: 45deg;
+  border-right: 1px solid var(--line-2);
+  border-bottom: 1px solid var(--line-2);
+  border-bottom-right-radius: 2px;
+  background: var(--s1);
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
+}
+
+.map-pin.is-active {
+  scale: 1.08;
+  animation: pill-pop 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.map-pin.is-active .map-pin__tag,
+.map-pin.is-active .map-pin__tail {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.map-pin.is-active .map-pin__icon {
+  color: inherit;
+}
+
+.map-dot {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  transform: translate(-50%, -50%);
+  border: 3px solid #fff;
+  border-radius: 999px;
+  background: var(--accent);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-pin,
+  .map-pin.is-active {
+    transition: none;
+    animation: none;
+  }
 }
 
 /* Mobile: the city strip above the header shifts it while scrolled to the top,

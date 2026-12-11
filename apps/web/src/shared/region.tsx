@@ -1,7 +1,12 @@
 "use client";
 
 import { useRouter } from "@/i18n/navigation";
-import { ALL_DISTRICTS, DISTRICT_COOKIE, REGION_COOKIE, type RegionSlug } from "@e-master/api";
+import {
+  ALL_DISTRICTS,
+  DISTRICT_COOKIE,
+  REGION_COOKIE,
+  type RegionSlug,
+} from "@e-master/api";
 import {
   createContext,
   useCallback,
@@ -24,28 +29,39 @@ interface RegionProviderProps {
 }
 
 type SetOptions = {
-  /** `false` when the caller navigates right after (the new page is fetched with the new cookies anyway). */
   refresh?: boolean;
 };
 
 interface RegionState {
   region: RegionSlug;
-  /** Saved district inside `region`; `ALL_DISTRICTS` = the whole region. Catalogues use it as their default filter. */
   district: string;
-  /** Saves region + district site-wide; no navigation. */
-  setLocation: (region: RegionSlug, district: string, options?: SetOptions) => void;
-  /** Switches region and clears the district (a district belongs to one region). */
+  setLocation: (
+    region: RegionSlug,
+    district: string,
+    options?: SetOptions,
+  ) => void;
   setRegion: (next: RegionSlug, options?: SetOptions) => void;
 }
 
 const RegionContext = createContext<RegionState | null>(null);
 
-export function RegionProvider({ initial, initialDistrict, children }: RegionProviderProps) {
+export function RegionProvider({
+  initial,
+  initialDistrict,
+  children,
+}: RegionProviderProps) {
   const router = useRouter();
-  const [location, setState] = useState({ region: initial, district: initialDistrict });
+  const [location, setState] = useState({
+    region: initial,
+    district: initialDistrict,
+  });
 
   const setLocation = useCallback(
-    (region: RegionSlug, district: string, { refresh = true }: SetOptions = {}) => {
+    (
+      region: RegionSlug,
+      district: string,
+      { refresh = true }: SetOptions = {},
+    ) => {
       setState({ region, district });
       writeCookie(REGION_COOKIE, region);
       writeCookie(DISTRICT_COOKIE, district);
@@ -55,12 +71,18 @@ export function RegionProvider({ initial, initialDistrict, children }: RegionPro
   );
 
   const setRegion = useCallback(
-    (next: RegionSlug, options?: SetOptions) => setLocation(next, ALL_DISTRICTS, options),
+    (next: RegionSlug, options?: SetOptions) =>
+      setLocation(next, ALL_DISTRICTS, options),
     [setLocation],
   );
 
   const value = useMemo(
-    () => ({ region: location.region, district: location.district, setLocation, setRegion }),
+    () => ({
+      region: location.region,
+      district: location.district,
+      setLocation,
+      setRegion,
+    }),
     [location, setLocation, setRegion],
   );
   return (

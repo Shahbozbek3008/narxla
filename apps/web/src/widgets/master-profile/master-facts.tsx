@@ -1,5 +1,5 @@
 import { formatNumber, WEEKDAYS, weekdayRuns, type MasterDetail } from '@e-master/api';
-import { BlockTitle, PathIcon } from '@e-master/ui';
+import { BlockTitle, cn, PathIcon } from '@e-master/ui';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { Link } from '@/i18n/navigation';
@@ -34,22 +34,49 @@ export function MasterSkills({ skills }: { skills: string[] }) {
   );
 }
 
-function Fact({ icon, label, children, wide }: { icon: string; label: string; children: ReactNode; wide?: boolean }) {
-  return (
-    <div className={wide ? 'flex gap-3 sm:col-span-2' : 'flex gap-3'}>
-      <PathIcon d={icon} size={18} strokeWidth={1.6} className="mt-px shrink-0 text-fg-3" />
-      <div className="min-w-0">
-        <dt className="text-[13px] text-fg-3">{label}</dt>
-        <dd className="m-0 mt-0.5 text-[15px] text-fg">{children}</dd>
-      </div>
-    </div>
-  );
-}
+type Highlight = { key: string; icon: string; title: string; text: string; free?: boolean };
+type Detail = { key: string; icon: string; text: ReactNode };
 
-/** The terms an owner checks before calling. */
+/**
+ * The terms an owner checks before calling, tiered the way Airbnb's host highlights are:
+ * the two or three facts that decide a call get an icon tile, a title and a line of context;
+ * the practical details sit under them as a compact list; the master's commitments close as checks.
+ */
 export function MasterFacts({ master, now }: { master: MasterDetail; now: number }) {
   const t = useTranslations();
   const districtName = useDistrictName();
+  const list = (values: string[]) => values.join(', ');
+
+  const highlights: Highlight[] = [];
+  if (master.visitFee !== null) {
+    highlights.push({
+      key: 'visit',
+      icon: ICONS.eye,
+      free: master.visitFee === 0,
+      title:
+        master.visitFee === 0
+          ? t('master.hlVisitFree')
+          : t('master.hlVisitPaid', { amount: t('common.currency', { amount: formatNumber(master.visitFee) }) }),
+      text: t('master.hlVisitText'),
+    });
+  }
+  if (master.warrantyMonths !== null && master.warrantyMonths > 0) {
+    highlights.push({
+      key: 'warranty',
+      icon: ICONS.shield,
+      title: t('master.hlWarranty', { count: master.warrantyMonths }),
+      text: t('master.hlWarrantyText'),
+    });
+  }
+  if (master.teamSize !== null) {
+    const crew = master.teamSize > 1;
+    highlights.push({
+      key: 'team',
+      icon: ICONS.users,
+      title: crew ? t('master.hlCrew', { count: master.teamSize }) : t('master.hlSolo'),
+      text: crew ? t('master.hlCrewText') : t('master.hlSoloText'),
+    });
+  }
 
   const days =
     master.workDays.length === WEEKDAYS.length
@@ -58,77 +85,84 @@ export function MasterFacts({ master, now }: { master: MasterDetail; now: number
           .map(([from, to]) => (from === to ? t(`weekdays.${from}`) : `${t(`weekdays.${from}`)}–${t(`weekdays.${to}`)}`))
           .join(', ');
   const hours = master.workHours ? `${master.workHours.from}–${master.workHours.to}` : '';
-  const schedule = [days, hours].filter(Boolean).join(', ');
-
   const months = Math.floor((now - Date.parse(master.memberSince)) / MONTH);
-  const member =
-    months < 1
-      ? t('master.memberNew')
-      : months < 12
-        ? t('master.memberMonths', { count: months })
-        : t('master.memberYears', { count: Math.floor(months / 12) });
+
+  const details: Detail[] = [];
+  if (days || hours) details.push({ key: 'hours', icon: ICONS.clock, text: <span className="tnum">{[days, hours].filter(Boolean).join(' · ')}</span> });
+  if (master.payments.length > 0) {
+    details.push({ key: 'payment', icon: ICONS.wallet, text: t('master.ovPayment', { methods: list(master.payments.map((method) => t(`payments.${method}`))) }) });
+  }
+  if (master.languages.length > 0) {
+    details.push({
+      key: 'languages',
+      icon: ICONS.globe,
+      text: t('master.ovLanguages', { languages: list(master.languages.map((language) => t(`spokenLanguages.${language}`))) }),
+    });
+  }
+  details.push({
+    key: 'member',
+    icon: ICONS.calendar,
+    text:
+      months < 1
+        ? t('master.ovMemberNew')
+        : t('master.ovMember', {
+            since: months < 12 ? t('master.memberMonths', { count: months }) : t('master.memberYears', { count: Math.floor(months / 12) }),
+          }),
+  });
+  if (master.districts.length > 0) {
+    details.push({
+      key: 'areas',
+      icon: ICONS.pin,
+      text: `${t('master.ovAreas')}: ${list(master.districts.map((slug) => districtName(slug)))}`,
+    });
+  }
 
   return (
     <section aria-labelledby="master-details">
-      <h2 id="master-details" className="m-0 font-display text-lg font-semibold tracking-[-0.02em]">
-        {t('master.details')}
-      </h2>
-      <div className="mt-3 rounded-xl border border-line bg-s1">
-        <dl className="m-0 grid gap-x-6 gap-y-4 p-4 sm:grid-cols-2 md:p-5">
-          {schedule && (
-            <Fact icon={ICONS.clock} label={t('master.factHours')}>
-              {schedule}
-            </Fact>
-          )}
-          {master.visitFee !== null && (
-            <Fact icon={ICONS.eye} label={t('master.factVisit')}>
-              {master.visitFee === 0 ? (
-                <span className="font-medium text-ok">{t('master.visitFree')}</span>
-              ) : (
-                <span className="tnum">{t('common.currency', { amount: formatNumber(master.visitFee) })}</span>
-              )}
-            </Fact>
-          )}
-          {master.warrantyMonths !== null && master.warrantyMonths > 0 && (
-            <Fact icon={ICONS.shield} label={t('master.factWarranty')}>
-              {t('master.warrantyMonths', { count: master.warrantyMonths })}
-            </Fact>
-          )}
-          {master.teamSize !== null && (
-            <Fact icon={ICONS.users} label={t('master.factTeam')}>
-              {master.teamSize > 1 ? t('master.teamCrew', { count: master.teamSize }) : t('master.teamSolo')}
-            </Fact>
-          )}
-          {master.payments.length > 0 && (
-            <Fact icon={ICONS.wallet} label={t('master.factPayment')}>
-              {master.payments.map((method) => t(`payments.${method}`)).join(', ')}
-            </Fact>
-          )}
-          {master.languages.length > 0 && (
-            <Fact icon={ICONS.globe} label={t('master.factLanguages')}>
-              {master.languages.map((language) => t(`spokenLanguages.${language}`)).join(', ')}
-            </Fact>
-          )}
-          <Fact icon={ICONS.calendar} label={t('master.factMember')}>
-            {member}
-          </Fact>
-          <Fact icon={ICONS.pin} label={t('master.factAreas')} wide>
-            <span className="mt-1.5 flex flex-wrap gap-1.5">
-              {master.districts.map((slug) => (
-                <span key={slug} className="flex h-7 items-center rounded-full bg-s3 px-2.5 text-[13px] text-fg-2">
-                  {districtName(slug)}
+      <BlockTitle id="master-details">{t('master.details')}</BlockTitle>
+      <div className="@container mt-3 rounded-xl border border-line bg-s1">
+        {highlights.length > 0 && (
+          <ul
+            className={cn(
+              'm-0 grid list-none gap-5 border-b border-line p-4 md:p-5',
+              // Sized by the card, not the window: three fit side by side long before the viewport says so.
+              highlights.length === 2 && '@sm:grid-cols-2',
+              highlights.length === 3 && '@lg:grid-cols-3',
+            )}
+          >
+            {highlights.map((item) => (
+              <li key={item.key} className="flex items-start gap-3">
+                <span
+                  className={cn(
+                    'grid size-10 shrink-0 place-items-center rounded-[10px]',
+                    item.free ? 'bg-ok-soft text-ok' : 'bg-accent/12 text-accent-text',
+                  )}
+                >
+                  <PathIcon d={item.icon} size={20} strokeWidth={1.75} />
                 </span>
-              ))}
-            </span>
-          </Fact>
-        </dl>
+                <span className="min-w-0">
+                  <span className="block text-[15px] leading-5 font-semibold text-fg">{item.title}</span>
+                  <span className="mt-1 block text-[13px] leading-[18px] text-fg-3">{item.text}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <ul className="m-0 grid list-none gap-x-6 gap-y-2.5 p-4 @md:grid-cols-2 md:px-5">
+          {details.map((item) => (
+            <li key={item.key} className="flex items-start gap-2.5 text-sm leading-[22px] text-fg-2">
+              <PathIcon d={item.icon} size={16} strokeWidth={1.75} className="mt-[3px] shrink-0 text-fg-3" />
+              <span className="min-w-0">{item.text}</span>
+            </li>
+          ))}
+        </ul>
+
         {master.terms.length > 0 && (
-          <ul className="m-0 grid list-none gap-2 border-t border-line p-4 sm:grid-cols-2 md:px-5">
+          <ul className="m-0 flex list-none flex-wrap gap-2 border-t border-line p-4 md:px-5">
             {master.terms.map((term) => (
-              <li key={term} className="flex items-center gap-2 text-sm text-fg">
-                <span className="grid size-5 shrink-0 place-items-center rounded-full bg-ok-soft text-ok">
-                  <PathIcon d={ICONS.check} size={12} strokeWidth={2.25} />
-                </span>
+              <li key={term} className="flex h-8 items-center gap-1.5 rounded-full bg-ok-soft pr-3 pl-2.5 text-[13px] font-medium text-fg">
+                <PathIcon d={ICONS.check} size={14} strokeWidth={2.25} className="text-ok" />
                 {t(`workTerms.${term}`)}
               </li>
             ))}

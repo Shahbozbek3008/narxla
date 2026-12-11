@@ -5,7 +5,7 @@ import type { Metadata, Viewport } from 'next';
 import { NextIntlClientProvider } from 'next-intl';
 import { hasLocale } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { Geist, Geist_Mono, Inter } from 'next/font/google';
+import { Geist_Mono, Onest } from 'next/font/google';
 import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
@@ -19,8 +19,8 @@ import { SiteHeader } from '@/widgets/site-header/site-header';
 import { Providers } from './providers';
 import '../globals.css';
 
-const geist = Geist({ subsets: ['latin'], variable: '--font-geist', weight: ['400', '500', '600', '700'] });
-const inter = Inter({ subsets: ['latin', 'cyrillic'], variable: '--font-inter', weight: ['400', '500', '600'] });
+// One variable family for headings and text; Latin + Cyrillic cover uz, ru and en.
+const onest = Onest({ subsets: ['latin', 'cyrillic'], variable: '--font-onest' });
 const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono', weight: ['400', '500'] });
 
 type LayoutProps = { children: ReactNode; params: Promise<{ locale: string }> };
@@ -57,7 +57,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps) {
   const district = await readDistrict(region);
 
   return (
-    <html lang={locale} data-theme={theme} className={`${geist.variable} ${inter.variable} ${geistMono.variable}`} suppressHydrationWarning>
+    <html lang={locale} data-theme={theme} className={`${onest.variable} ${geistMono.variable}`} suppressHydrationWarning>
       <body className="bg-bg pb-[72px] font-sans text-fg antialiased md:pb-0">
         {!store.has(PRELOADER_COOKIE) && <Preloader label={t('label')} />}
         <NextIntlClientProvider>

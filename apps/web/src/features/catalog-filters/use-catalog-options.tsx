@@ -1,21 +1,37 @@
-import { ALL_CATEGORIES_ICON, ALL_DISTRICTS, CATEGORIES, CATEGORY_ICONS, districtsOf, type Category } from '@e-master/api';
-import { PathIcon, type SelectOption } from '@e-master/ui';
-import { useTranslations } from 'next-intl';
-import { useMemo } from 'react';
-import { ICONS } from '@/shared/icons';
-import { useRegion } from '@/shared/region';
-import { useDistrictLabel, useDistrictName } from '@/shared/use-district-names';
+import { ICONS } from "@/shared/icons";
+import { useRegion } from "@/shared/region";
+import { useDistrictLabel, useDistrictName } from "@/shared/use-district-names";
+import {
+  ALL_CATEGORIES_ICON,
+  ALL_DISTRICTS,
+  CATEGORIES,
+  CATEGORY_ICONS,
+  districtsOf,
+  type Category,
+} from "@e-master/api";
+import { PathIcon, type SelectOption } from "@e-master/ui";
+import { useTranslations } from "next-intl";
+import { useMemo } from "react";
 
-export const ALL_CATEGORIES = 'ALL';
+export const ALL_CATEGORIES = "ALL";
 
 export type CategoryValue = Category | typeof ALL_CATEGORIES;
 
-export function useCategoryOptions(counts?: Record<Category, number>): SelectOption<CategoryValue>[] {
-  const t = useTranslations('categories');
+export function useCategoryOptions(
+  counts?: Record<Category, number>,
+): SelectOption<CategoryValue>[] {
+  const t = useTranslations("categories");
   return useMemo(() => {
-    const total = counts ? Object.values(counts).reduce((sum, value) => sum + value, 0) : undefined;
+    const total = counts
+      ? Object.values(counts).reduce((sum, value) => sum + value, 0)
+      : undefined;
     return [
-      { value: ALL_CATEGORIES, label: t('all'), icon: <PathIcon d={ALL_CATEGORIES_ICON} size={15} />, count: total },
+      {
+        value: ALL_CATEGORIES,
+        label: t("all"),
+        icon: <PathIcon d={ALL_CATEGORIES_ICON} size={15} />,
+        count: total,
+      },
       ...CATEGORIES.map((category) => ({
         value: category,
         label: t(category),
@@ -27,17 +43,21 @@ export function useCategoryOptions(counts?: Record<Category, number>): SelectOpt
 }
 
 export function useDistrictOptions(): SelectOption<string>[] {
-  const t = useTranslations('districts');
+  const t = useTranslations("districts");
   const { region } = useRegion();
   const name = useDistrictName();
   const label = useDistrictLabel();
   return useMemo(
     () => [
-      { value: ALL_DISTRICTS, label: t('all'), icon: <PathIcon d={ICONS.pin} size={15} /> },
-      // Only the selected region's districts; cities carry "shahri" so they don't read like the same-named district.
+      {
+        value: ALL_DISTRICTS,
+        label: t("all"),
+        icon: <PathIcon d={ICONS.pin} size={15} />,
+      },
       ...districtsOf(region).map((district) => ({
         value: district.slug,
-        label: district.kind === 'city' ? label(district.slug) : name(district.slug),
+        label:
+          district.kind === "city" ? label(district.slug) : name(district.slug),
         icon: <PathIcon d={ICONS.pin} size={15} />,
       })),
     ],
@@ -46,7 +66,9 @@ export function useDistrictOptions(): SelectOption<string>[] {
 }
 
 export function useShortLabel() {
-  const t = useTranslations('common');
+  const t = useTranslations("common");
   return <T extends string>(option: SelectOption<T> | undefined) =>
-    !option || option.value === ALL_CATEGORIES || option.value === ALL_DISTRICTS ? t('all') : option.label;
+    !option || option.value === ALL_CATEGORIES || option.value === ALL_DISTRICTS
+      ? t("all")
+      : option.label;
 }

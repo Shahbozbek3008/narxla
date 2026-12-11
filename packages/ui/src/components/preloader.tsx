@@ -7,6 +7,7 @@ import {
   Zap,
   type LucideIcon,
 } from "lucide-react";
+import { LOGO_HOUSE_PATH, LOGO_ROOF_PATH } from "./logo";
 import type { CSSProperties } from "react";
 import { PreloaderController } from "./preloader-controller";
 
@@ -15,7 +16,6 @@ type PreloaderProps = {
   brand?: string;
 };
 
-const MARK = "M16.5 12.5H7.5M16.8 9A5.6 5.6 0 1 0 17 15.3";
 const RING =
   "M44 2H58A28 28 0 0 1 86 30V58A28 28 0 0 1 58 86H30A28 28 0 0 1 2 58V30A28 28 0 0 1 30 2Z";
 const TOOLS: LucideIcon[] = [Wrench, Zap, Droplets, PaintRoller, Hammer, Ruler];
@@ -28,7 +28,7 @@ const v = (vars: Record<string, string | number>) => vars as CSSProperties;
 
 export function Preloader({
   label,
-  brand = "e-master",
+  brand = "e-usta",
 }: PreloaderProps) {
   return (
     <>
@@ -83,17 +83,23 @@ export function Preloader({
                 <path className="em-pl-ring-fill" d={RING} pathLength={100} />
               </svg>
               <span className="em-pl-mark">
-                <svg
-                  viewBox="0 0 24 24"
-                  width="41"
-                  height="41"
-                  fill="none"
-                  stroke="var(--on-accent)"
-                  strokeWidth="2.6"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d={MARK} pathLength={1} />
+                <svg viewBox="0 0 24 24" width="64" height="64">
+                  <path
+                    className="em-pl-roof"
+                    d={LOGO_ROOF_PATH}
+                    pathLength={1}
+                    fill="none"
+                    stroke="var(--accent)"
+                    strokeWidth="2.6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  <path
+                    className="em-pl-house"
+                    d={LOGO_HOUSE_PATH}
+                    fill="var(--fg)"
+                    fillRule="evenodd"
+                  />
                 </svg>
               </span>
             </div>

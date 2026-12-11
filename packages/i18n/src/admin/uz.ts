@@ -1,9 +1,9 @@
 export const adminUz = {
-  meta: { title: 'e-master · Admin' },
+  meta: { title: 'e-usta · Admin' },
   badge: 'ADMIN',
   login: {
     title: 'Boshqaruv paneliga kirish',
-    lead: 'Faqat e-master xodimlari uchun.',
+    lead: 'Faqat e-usta xodimlari uchun.',
     email: 'Email',
     password: 'Parol',
     submit: 'Kirish',

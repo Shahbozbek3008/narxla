@@ -1,6 +1,6 @@
 export const uz = {
   meta: {
-    title: 'e-master — ishonchli usta va ish bir joyda',
+    title: 'e-usta — ishonchli usta va ish bir joyda',
     description: 'Toshkentda usta va ish topish platformasi. Uy egalari ish e’lon qiladi, ustalar profil ochadi.',
     mastersTitle: 'Ustalar',
     mastersDescription: 'Toshkentdagi ustalar: ishlari, narxlari va ishlaydigan hududlari.',
@@ -25,7 +25,7 @@ export const uz = {
     },
   },
   common: {
-    brand: 'e-master',
+    brand: 'e-usta',
     all: 'Barchasi',
     back: 'Orqaga',
     cancel: 'Bekor qilish',
@@ -51,7 +51,7 @@ export const uz = {
   nav: {
     main: 'Asosiy menyu',
     bottom: 'Pastki menyu',
-    home: 'e-master — bosh sahifa',
+    home: 'e-usta — bosh sahifa',
     masters: 'Ustalar',
     jobs: 'Ish e’lonlari',
     jobsShort: 'E’lonlar',
@@ -71,7 +71,7 @@ export const uz = {
     openProfile: 'Profil ochish',
     terms: 'Foydalanish shartlari',
     privacy: 'Maxfiylik',
-    copyright: '© {year} e-master · Toshkent',
+    copyright: '© {year} e-usta · Toshkent',
   },
   categories: {
     all: 'Barcha ish turlari',
@@ -225,7 +225,7 @@ export const uz = {
       three: { title: 'Egasiga qo‘ng‘iroq qiling', text: 'Aniq manzil va raqam — kirgandan keyin.' },
     },
     trustEyebrow: 'ISHONCH',
-    trustTitle: 'Nega e-master’ga ishonsa bo‘ladi',
+    trustTitle: 'Nega e-usta’ga ishonsa bo‘ladi',
     trust: {
       verified: { title: 'Profillar tekshiriladi', text: 'Har bir usta profili va e’lon administrator tekshiruvidan o‘tadi.' },
       portfolio: { title: 'Ishlar ko‘rinib turadi', text: 'Ustaning qilgan ishlari rasm va videoda — tanlashdan oldin ko‘rasiz.' },
@@ -245,7 +245,7 @@ export const uz = {
     faqEyebrow: 'SAVOLLAR',
     faqTitle: 'Ko‘p beriladigan savollar',
     faq: {
-      price: { q: 'e-master pullikmi?', a: 'Yo‘q. Ustalarni ko‘rish, e’lon berish va usta profilini ochish bepul.' },
+      price: { q: 'e-usta pullikmi?', a: 'Yo‘q. Ustalarni ko‘rish, e’lon berish va usta profilini ochish bepul.' },
       phone: {
         q: 'Nega telefon raqami darhol ko‘rinmaydi?',
         a: 'Spam va firibgarlikdan himoya uchun. Telefon raqam bilan 30 soniyada kirasiz — shundan keyin raqam va aniq manzillar ochiladi.',
@@ -296,7 +296,7 @@ export const uz = {
     busyNote: 'Usta hozir band — keyinroq bog‘laning.',
     notFound: 'Usta topilmadi',
     verified: 'Tekshirilgan profil',
-    verifiedHint: 'Profilni e-master moderatori tekshirgan',
+    verifiedHint: 'Profilni e-usta moderatori tekshirgan',
     skills: 'Ixtisoslashuv',
     skillSearch: '“{skill}” bo‘yicha ustalarni qidirish',
     details: 'Ish shartlari',
@@ -307,7 +307,7 @@ export const uz = {
     factPayment: 'To‘lov',
     factLanguages: 'Tillar',
     factAreas: 'Hududlar',
-    factMember: 'e-master’da',
+    factMember: 'e-usta’da',
     everyDay: 'Har kuni',
     visitFree: 'Bepul',
     warrantyMonths: '{count} oy',
@@ -490,7 +490,7 @@ export const uz = {
   },
   legal: {
     terms:
-      'e-master — usta va mijozlarni bog‘lovchi e’lonlar platformasi. Platforma ustalar ishining sifati va narxi uchun javob bermaydi. Soxta ma’lumot, spam va haqoratli xulq taqiqlanadi; qoidani buzgan akkauntlar bloklanadi.',
+      'e-usta — usta va mijozlarni bog‘lovchi e’lonlar platformasi. Platforma ustalar ishining sifati va narxi uchun javob bermaydi. Soxta ma’lumot, spam va haqoratli xulq taqiqlanadi; qoidani buzgan akkauntlar bloklanadi.',
     privacy:
       'Telefon raqamingiz faqat tizimga kirgan foydalanuvchilarga ko‘rsatiladi. Aniq manzil faqat ro‘yxatdan o‘tganlarga ochiladi. Ma’lumotlaringiz uchinchi shaxslarga sotilmaydi.',
   },

@@ -77,7 +77,7 @@ export type MasterDetail = MasterSummary &
     contact: Contact | null;
     /** Passed moderation; false only when a master views their own pending profile. */
     verified: boolean;
-    /** When the master joined e-master (ISO). */
+    /** When the master joined e-usta (ISO). */
     memberSince: string;
   };
 

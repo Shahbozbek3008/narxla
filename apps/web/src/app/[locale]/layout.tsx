@@ -31,9 +31,9 @@ export async function generateMetadata({ params }: Omit<LayoutProps, 'children'>
   return {
     alternates: { languages: Object.fromEntries(LOCALES.map((item) => [item, `/${item}`])) },
     metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'),
-    title: { default: t('title'), template: '%s · e-master' },
+    title: { default: t('title'), template: '%s · e-usta' },
     description: t('description'),
-    openGraph: { siteName: 'e-master', type: 'website' },
+    openGraph: { siteName: 'e-usta', type: 'website' },
   };
 }
 

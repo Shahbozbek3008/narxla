@@ -29,7 +29,9 @@ export function SiteHeader() {
           {/* On mobile the picker lives above the page content (see layout) — the bar is too tight. */}
           <CityPicker className="max-md:hidden" />
         </div>
-        <nav aria-label={t('main')} className="hidden self-stretch md:flex">
+        {/* The picker is a setting, the tabs are places: a hairline keeps the two groups apart. */}
+        <span aria-hidden className="hidden h-5 w-px shrink-0 bg-line-2 md:block" />
+        <nav aria-label={t('main')} className="hidden self-stretch md:-ml-3 md:flex">
           {tabs.map((tab) => {
             const active = pathname.startsWith(tab.href) && pathname !== ROUTES.postJob;
             return (

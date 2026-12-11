@@ -1,11 +1,11 @@
 import type { AdminDictionary } from './index';
 
 export const adminEn: AdminDictionary = {
-  meta: { title: 'e-master · Admin' },
+  meta: { title: 'e-usta · Admin' },
   badge: 'ADMIN',
   login: {
     title: 'Sign in to the admin panel',
-    lead: 'For e-master staff only.',
+    lead: 'For e-usta staff only.',
     email: 'Email',
     password: 'Password',
     submit: 'Sign in',

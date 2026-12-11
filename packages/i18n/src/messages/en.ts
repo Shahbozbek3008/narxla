@@ -2,7 +2,7 @@ import type { Messages } from './index';
 
 export const en: Messages = {
   meta: {
-    title: 'e-master — trusted craftsmen and jobs in one place',
+    title: 'e-usta — trusted craftsmen and jobs in one place',
     description: 'A platform for finding craftsmen and jobs in Tashkent. Home owners post jobs, craftsmen create profiles.',
     mastersTitle: 'Craftsmen',
     mastersDescription: 'Craftsmen in Tashkent: their work, prices and service areas.',
@@ -27,7 +27,7 @@ export const en: Messages = {
     },
   },
   common: {
-    brand: 'e-master',
+    brand: 'e-usta',
     all: 'All',
     back: 'Back',
     cancel: 'Cancel',
@@ -53,7 +53,7 @@ export const en: Messages = {
   nav: {
     main: 'Main menu',
     bottom: 'Bottom menu',
-    home: 'e-master — home',
+    home: 'e-usta — home',
     masters: 'Craftsmen',
     jobs: 'Job listings',
     jobsShort: 'Jobs',
@@ -73,7 +73,7 @@ export const en: Messages = {
     openProfile: 'Create a profile',
     terms: 'Terms of use',
     privacy: 'Privacy',
-    copyright: '© {year} e-master · Tashkent',
+    copyright: '© {year} e-usta · Tashkent',
   },
   categories: {
     all: 'All job types',
@@ -227,7 +227,7 @@ export const en: Messages = {
       three: { title: 'Call the owner', text: 'Exact address and number — after sign-in.' },
     },
     trustEyebrow: 'TRUST',
-    trustTitle: 'Why you can trust e-master',
+    trustTitle: 'Why you can trust e-usta',
     trust: {
       verified: { title: 'Profiles are reviewed', text: 'Every craftsman profile and listing is reviewed by an administrator.' },
       portfolio: { title: 'Work is visible', text: 'See a craftsman’s work in photos and videos before you choose.' },
@@ -246,7 +246,7 @@ export const en: Messages = {
     faqEyebrow: 'QUESTIONS',
     faqTitle: 'Frequently asked questions',
     faq: {
-      price: { q: 'Is e-master paid?', a: 'No. Browsing craftsmen, posting jobs and creating a craftsman profile are free.' },
+      price: { q: 'Is e-usta paid?', a: 'No. Browsing craftsmen, posting jobs and creating a craftsman profile are free.' },
       phone: {
         q: 'Why isn’t the phone number shown right away?',
         a: 'To protect against spam and fraud. Sign in with your phone number in 30 seconds — then numbers and exact addresses become visible.',
@@ -297,7 +297,7 @@ export const en: Messages = {
     busyNote: 'This craftsman is busy right now — contact them later.',
     notFound: 'Craftsman not found',
     verified: 'Verified profile',
-    verifiedHint: 'Checked by an e-master moderator',
+    verifiedHint: 'Checked by an e-usta moderator',
     skills: 'Specialties',
     skillSearch: 'Find masters for “{skill}”',
     details: 'Work terms',
@@ -308,7 +308,7 @@ export const en: Messages = {
     factPayment: 'Payment',
     factLanguages: 'Languages',
     factAreas: 'Districts',
-    factMember: 'On e-master',
+    factMember: 'On e-usta',
     everyDay: 'Every day',
     visitFree: 'Free',
     warrantyMonths: '{count, plural, one {# month} other {# months}}',
@@ -491,7 +491,7 @@ export const en: Messages = {
   },
   legal: {
     terms:
-      'e-master is a listings platform connecting craftsmen and clients. The platform is not responsible for the quality or price of craftsmen’s work. False information, spam and abusive behavior are prohibited; accounts that break the rules are blocked.',
+      'e-usta is a listings platform connecting craftsmen and clients. The platform is not responsible for the quality or price of craftsmen’s work. False information, spam and abusive behavior are prohibited; accounts that break the rules are blocked.',
     privacy:
       'Your phone number is shown only to signed-in users. The exact address is visible only to registered users. Your data is never sold to third parties.',
   },

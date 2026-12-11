@@ -26,6 +26,7 @@ export { RadioGroup, type RadioGroupProps, type RadioOption } from './components
 export { Switch } from './components/switch';
 export { mergeRefs } from './lib/merge-refs';
 export * from './form';
+export { Menu, MenuContent, MenuItem, MenuLabel, MenuSeparator, MenuTrigger } from './components/menu';
 export { Popover, PopoverAnchor, PopoverClose, PopoverContent, PopoverTrigger } from './components/popover';
 export { MotionProvider } from './components/motion-provider';
 export { BlurFade } from './magicui/blur-fade';

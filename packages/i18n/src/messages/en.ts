@@ -61,6 +61,9 @@ export const en: Messages = {
     postJobShort: 'Post job',
     profile: 'Profile',
     signIn: 'Sign in',
+    myProfile: 'My profile',
+    logout: 'Sign out',
+    account: 'Account',
   },
   footer: {
     tagline: 'A platform for finding craftsmen and jobs in Tashkent.',
@@ -285,6 +288,7 @@ export const en: Messages = {
     about: 'About',
     phoneCaption: 'PHONE',
     revealPhone: 'Show number',
+    contactUnavailable: 'The number is not available right now.',
     revealHint: 'Sign in with your phone number — 30 seconds, free.',
     call: 'Call',
     callShort: 'Call',

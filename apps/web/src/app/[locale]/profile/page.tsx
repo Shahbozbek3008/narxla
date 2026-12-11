@@ -1,7 +1,6 @@
 import { BlurFade } from '@e-master/ui';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
-import { LogoutButton } from '@/features/logout/logout-button';
 import { RenameForm } from '@/features/rename-user/rename-form';
 import { getApi, getViewer } from '@/server/api';
 import { redirectToSignIn } from '@/server/sign-in-redirect';
@@ -35,7 +34,6 @@ export default async function ProfilePage() {
       <h1 className="m-0 font-display text-[clamp(22px,3vw,32px)] font-semibold tracking-[-0.04em]">{t('title')}</h1>
       <RenameForm name={viewer.name} phone={viewer.phone} />
       {jobs && <MyJobs jobs={jobs} now={requestTime()} />}
-      <LogoutButton className="mt-5 text-sm text-fg-2" />
     </BlurFade>
   );
 }

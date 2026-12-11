@@ -26,7 +26,6 @@ import { useTranslations } from 'next-intl';
 import { useMemo, useTransition } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useRouter } from '@/i18n/navigation';
-import { LogoutButton } from '@/features/logout/logout-button';
 import { FormMediaField } from '@/features/upload-media/form-media-field';
 import { saveProfileAction } from '@/server/actions/profile';
 import { FormSection } from '@/shared/form-section';
@@ -270,8 +269,7 @@ export function MasterProfileForm({ profile, name, phone }: MasterProfileFormPro
           ]}
         />
       </FormSection>
-      <div className="flex flex-wrap justify-between gap-2">
-        <LogoutButton className="text-sm text-fg-2" />
+      <div className="flex justify-end">
         <Button type="submit" size="lg" loading={pending} className="px-5">
           {t('common.save')}
         </Button>

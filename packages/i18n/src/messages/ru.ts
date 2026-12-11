@@ -61,6 +61,9 @@ export const ru: Messages = {
     postJobShort: 'Новый заказ',
     profile: 'Профиль',
     signIn: 'Войти',
+    myProfile: 'Мой профиль',
+    logout: 'Выйти из системы',
+    account: 'Аккаунт',
   },
   footer: {
     tagline: 'Платформа для поиска мастеров и работы в Ташкенте.',
@@ -285,6 +288,7 @@ export const ru: Messages = {
     about: 'О мастере',
     phoneCaption: 'ТЕЛЕФОН',
     revealPhone: 'Показать номер',
+    contactUnavailable: 'Номер сейчас недоступен.',
     revealHint: 'Войдите по номеру телефона — 30 секунд, бесплатно.',
     call: 'Позвонить',
     callShort: 'Позвонить',

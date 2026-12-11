@@ -59,6 +59,9 @@ export const uz = {
     postJobShort: 'E’lon berish',
     profile: 'Profil',
     signIn: 'Kirish',
+    myProfile: 'Mening profilim',
+    logout: 'Tizimdan chiqish',
+    account: 'Hisob',
   },
   footer: {
     tagline: 'Toshkentda usta va ish topish platformasi.',
@@ -284,6 +287,7 @@ export const uz = {
     about: 'O‘zi haqida',
     phoneCaption: 'TELEFON',
     revealPhone: 'Raqamni ko‘rish',
+    contactUnavailable: 'Raqam hozircha mavjud emas.',
     revealHint: 'Telefon raqam bilan kiring — 30 soniya, bepul.',
     call: 'Qo‘ng‘iroq qilish',
     callShort: 'Qo‘ng‘iroq',

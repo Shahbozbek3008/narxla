@@ -1,12 +1,12 @@
 'use client';
 
-import { avatarColor, initialsOf } from '@e-master/api';
 import { Button, cn, Logo, PathIcon, ThemeToggle } from '@e-master/ui';
 import { useTranslations } from 'next-intl';
 import { Link, usePathname } from '@/i18n/navigation';
 import { useAuthGate } from '@/features/auth';
 import { CityPicker } from '@/features/city-picker/city-picker';
 import { LocaleSwitcher } from '@/features/locale-switcher/locale-switcher';
+import { UserMenu } from '@/features/user-menu/user-menu';
 import { ICONS } from '@/shared/icons';
 import { ROUTES } from '@/shared/routes';
 
@@ -64,14 +64,7 @@ export function SiteHeader() {
           <LocaleSwitcher />
           <ThemeToggle />
           {viewer ? (
-            <Link
-              href={ROUTES.profile}
-              aria-label={t('profile')}
-              style={{ background: avatarColor(viewer.id) }}
-              className="grid size-[34px] place-items-center rounded-full text-xs leading-none font-semibold text-white"
-            >
-              {initialsOf(viewer.name ?? viewer.phone.slice(-2))}
-            </Link>
+            <UserMenu viewer={viewer} />
           ) : (
             <Button variant="secondary" size="sm" onClick={() => openAuth()} className="px-3.5 font-medium">
               {t('signIn')}

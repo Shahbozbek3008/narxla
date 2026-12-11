@@ -395,7 +395,7 @@ export const ru: Messages = {
     nameLabel: 'Имя',
     phoneLabel: 'Телефон',
     myJobs: 'Мои заказы',
-    newJob: '+ Новый заказ',
+    newJob: 'Новый заказ',
     noJobs: 'Заказов пока нет.',
     jobsNote: 'Заказы автоматически закрываются через {days} дней.',
     rejection: 'Причина: {reason}',

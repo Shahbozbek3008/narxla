@@ -394,7 +394,7 @@ export const uz = {
     nameLabel: 'Ism',
     phoneLabel: 'Telefon',
     myJobs: 'Mening e’lonlarim',
-    newJob: '+ Yangi e’lon',
+    newJob: 'Yangi e’lon',
     noJobs: 'Hali e’lon yo‘q.',
     jobsNote: 'E’lonlar {days} kundan keyin avtomatik yopiladi.',
     rejection: 'Sabab: {reason}',

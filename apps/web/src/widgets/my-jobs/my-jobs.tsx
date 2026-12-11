@@ -6,15 +6,14 @@ import { BlurFade, blurFadeItem, Button, COLLAPSE_EXIT, PathIcon, StatusBadge } 
 import { AnimatePresence } from 'motion/react';
 import * as m from 'motion/react-m';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
 import { Link } from '@/i18n/navigation';
-import { JobActionsSheet } from '@/features/manage-job/job-actions-sheet';
-import { useJobCommands } from '@/features/manage-job/use-job-commands';
+import { JobActionsMenu } from '@/features/manage-job/job-actions-menu';
+import { useJobCommands, type JobCommand } from '@/features/manage-job/use-job-commands';
 import { ICONS } from '@/shared/icons';
 import { ROUTES } from '@/shared/routes';
 import { useDistrictName } from '@/shared/use-district-names';
 
-function MyJobRow({ job, now, index, onActions }: { job: MyJob; now: number; index: number; onActions: () => void }) {
+function MyJobRow({ job, now, index, onCommand }: { job: MyJob; now: number; index: number; onCommand: (command: JobCommand) => void }) {
   const t = useTranslations();
   const districtName = useDistrictName();
   const posted = relativeTime(job.createdAt, now);
@@ -56,14 +55,7 @@ function MyJobRow({ job, now, index, onActions }: { job: MyJob; now: number; ind
       >
         <StatusBadge label={t(`jobStatus.${job.status}`)} tone={JOB_STATUS_TONE[job.status]} />
       </m.span>
-      <button
-        type="button"
-        aria-label={t('profile.actions')}
-        onClick={onActions}
-        className="grid size-8 place-items-center rounded-md text-fg-3 transition-[background-color,color,scale] hover:bg-s3 hover:text-fg active:scale-90"
-      >
-        <PathIcon d={ICONS.more} size={16} />
-      </button>
+      <JobActionsMenu job={job} onCommand={onCommand} />
     </m.li>
   );
 }
@@ -71,20 +63,16 @@ function MyJobRow({ job, now, index, onActions }: { job: MyJob; now: number; ind
 export function MyJobs({ jobs, now }: { jobs: MyJob[]; now: number }) {
   const t = useTranslations('profile');
   const { jobs: visibleJobs, run } = useJobCommands(jobs);
-  const [selected, setSelected] = useState<MyJob | null>(null);
-  const [open, setOpen] = useState(false);
-
-  const openActions = (job: MyJob) => {
-    setSelected(job);
-    setOpen(true);
-  };
 
   return (
     <section className="mt-7">
       <div className="flex items-center justify-between gap-3">
         <h2 className="m-0 font-display text-lg font-semibold tracking-[-0.02em]">{t('myJobs')}</h2>
-        <Button asChild size="sm" className="h-9 text-[13px] font-semibold">
-          <Link href={ROUTES.postJob}>{t('newJob')}</Link>
+        <Button asChild size="sm" className="h-9 gap-1.5 text-[13px] font-semibold">
+          <Link href={ROUTES.postJob}>
+            <PathIcon d={ICONS.plus} size={14} strokeWidth={2.2} />
+            {t('newJob')}
+          </Link>
         </Button>
       </div>
       <div className="mt-3 overflow-hidden rounded-xl border border-line bg-s1">
@@ -94,14 +82,13 @@ export function MyJobs({ jobs, now }: { jobs: MyJob[]; now: number }) {
           <ul className="m-0 list-none p-0">
             <AnimatePresence>
               {visibleJobs.map((job, index) => (
-                <MyJobRow key={job.id} job={job} now={now} index={index} onActions={() => openActions(job)} />
+                <MyJobRow key={job.id} job={job} now={now} index={index} onCommand={(command) => run(job.id, command)} />
               ))}
             </AnimatePresence>
           </ul>
         )}
       </div>
       <p className="m-0 mt-2 text-xs text-fg-3">{t('jobsNote', { days: JOB_LIFETIME_DAYS })}</p>
-      {selected && <JobActionsSheet job={selected} open={open} onOpenChange={setOpen} onCommand={(command) => run(selected.id, command)} />}
     </section>
   );
 }

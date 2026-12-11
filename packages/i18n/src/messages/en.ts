@@ -395,7 +395,7 @@ export const en: Messages = {
     nameLabel: 'Name',
     phoneLabel: 'Phone',
     myJobs: 'My listings',
-    newJob: '+ New listing',
+    newJob: 'New listing',
     noJobs: 'No listings yet.',
     jobsNote: 'Listings close automatically after {days} days.',
     rejection: 'Reason: {reason}',

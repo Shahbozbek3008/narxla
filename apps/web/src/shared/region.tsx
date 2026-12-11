@@ -85,6 +85,7 @@ export function RegionProvider({
     }),
     [location, setLocation, setRegion],
   );
+
   return (
     <RegionContext.Provider value={value}>{children}</RegionContext.Provider>
   );

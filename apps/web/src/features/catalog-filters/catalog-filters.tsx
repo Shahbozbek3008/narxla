@@ -81,7 +81,7 @@ export function CatalogFilters({ filters, counts }: CatalogFiltersProps) {
   const category = values.category ?? ALL_CATEGORIES;
 
   return (
-    <Form form={form} onSubmit={() => undefined} role="search" className="mt-5 grid grid-cols-2 gap-2 md:grid-cols-[minmax(0,1fr)_240px_max-content]">
+    <Form form={form} onSubmit={() => undefined} role="search" className="mt-5 grid grid-cols-2 gap-2 md:grid-cols-[minmax(0,1fr)_240px_240px]">
       <FormInput<FilterValues, 'q'>
         name="q"
         type="search"

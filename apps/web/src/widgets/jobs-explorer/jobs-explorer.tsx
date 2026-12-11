@@ -13,6 +13,7 @@ import { CategoryChips } from '@/features/catalog-filters/category-chips';
 import { SortSelect } from '@/features/catalog-filters/sort-select';
 import { loadJobsAction } from '@/server/actions/misc';
 import { activeFilterCount, filtersToSearch, type CatalogFilters } from '@/shared/filters';
+import { ChipScroller } from '@/shared/chip-scroller';
 import { ICONS } from '@/shared/icons';
 import { useRegion } from '@/shared/region';
 import { ROUTES } from '@/shared/routes';
@@ -87,20 +88,31 @@ export function JobsExplorer({ initial, query, filters, now }: JobsExplorerProps
             b: (chunks) => <strong className="font-semibold text-fg">{chunks}</strong>,
           })}
         </p>
-        <SortSelect filters={filters} className="-mr-2" />
+        <div className="hidden md:block">
+          <SortSelect filters={filters} className="-mr-2" />
+        </div>
+      </div>
+
+      {/* Mobile: the district and the sort get their own row, so the chip row below can use the full width. */}
+      <div className="mt-3 flex items-center justify-between gap-3 md:hidden">
+        <DistrictFilter filters={filters} className="min-w-0" />
+        <SortSelect filters={filters} className="-mr-2 shrink-0" />
       </div>
 
       <div className="sticky top-[53px] z-30 mt-3 bg-bg py-2.5 shadow-[0_0_0_100vmax_var(--bg)] [clip-path:inset(0_-100vmax)] md:top-[61px]">
-        <div className="scrollbar-none -mx-[clamp(16px,3vw,24px)] flex items-center gap-2 overflow-x-auto px-[clamp(16px,3vw,24px)] max-md:[mask-image:linear-gradient(to_right,#000_calc(100%-24px),transparent)]">
-          <DistrictFilter filters={filters} className="md:order-1 md:ml-auto" />
-          <span aria-hidden className="h-5 w-px shrink-0 bg-line-2 md:hidden" />
-          <CategoryChips filters={filters} counts={initial.categoryCounts} className="contents" />
+        {/* Chips scroll on their own; the district filter and the list/map switch stay pinned at the right on desktop.
+            On mobile the row is chips only, edge to edge (the switch is a floating button there). */}
+        <div className="flex items-center gap-2">
+          <ChipScroller className="flex-1">
+            <CategoryChips filters={filters} counts={initial.categoryCounts} className="contents" />
+          </ChipScroller>
+          <DistrictFilter filters={filters} className="hidden md:flex" />
           <Segmented<View>
             label={t('jobs.layout')}
             value={desktopView}
             onChange={setDesktopView}
             size="sm"
-            className="hidden shrink-0 md:order-2 md:flex"
+            className="hidden shrink-0 md:flex"
             options={[
               { value: 'list', label: <span className="sr-only">{t('jobs.showList')}</span>, icon: <PathIcon d={ICONS.list} size={16} /> },
               { value: 'map', label: <span className="sr-only">{t('jobs.map')}</span>, icon: <PathIcon d={ICONS.map} size={16} /> },

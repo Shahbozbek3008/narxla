@@ -1,4 +1,4 @@
-import type { Category, JobSort, JobStatus, ModStatus, PriceUnit, RejectReason, ReportReason, ReportStatus } from './model';
+import type { Category, JobSort, JobStatus, MasterTerms, ModStatus, PaymentMethod, PriceUnit, RejectReason, ReportReason, ReportStatus, SpokenLanguage, Weekday, WorkTerm } from './model';
 
 export const CATEGORIES: Category[] = ['TILING', 'ELECTRICAL', 'PLUMBING', 'DRYWALL', 'PAINTING', 'AIR_CONDITIONING'];
 
@@ -42,3 +42,47 @@ export const REPORT_REASONS: ReportReason[] = ['FRAUD', 'FALSE_INFO', 'RUDE_BEHA
 export const REJECT_REASONS: RejectReason[] = ['INSUFFICIENT_INFO', 'WRONG_CATEGORY', 'SPAM', 'FAKE_CONTENT', 'RULES_VIOLATION'];
 
 export const JOB_LIFETIME_DAYS = 30;
+
+export const WEEKDAYS: Weekday[] = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
+export const PAYMENT_METHODS: PaymentMethod[] = ['CASH', 'CARD', 'TRANSFER'];
+export const WORK_TERMS: WorkTerm[] = ['OWN_TOOLS', 'MATERIALS', 'CLEANUP', 'CONTRACT'];
+export const SPOKEN_LANGUAGES: SpokenLanguage[] = ['uz', 'ru', 'en'];
+export const MASTER_SKILLS_MAX = 12;
+export const MASTER_SKILL_LENGTH_MAX = 32;
+
+export const EMPTY_MASTER_TERMS: MasterTerms = {
+  skills: [],
+  workDays: [],
+  workHours: null,
+  visitFee: null,
+  warrantyMonths: null,
+  teamSize: null,
+  payments: [],
+  terms: [],
+  languages: [],
+};
+
+/** Groups ordered weekdays into runs: MON,TUE,WED,SAT → [[MON, WED], [SAT, SAT]]. */
+export function weekdayRuns(days: Weekday[]): [Weekday, Weekday][] {
+  const order = WEEKDAYS.filter((day) => days.includes(day));
+  const runs: [Weekday, Weekday][] = [];
+  for (const day of order) {
+    const last = runs.at(-1);
+    if (last && WEEKDAYS.indexOf(day) === WEEKDAYS.indexOf(last[1]) + 1) last[1] = day;
+    else runs.push([day, day]);
+  }
+  return runs;
+}
+
+/** Fills terms a row or an older backend does not send yet, so screens never meet `undefined`. */
+export const masterTermsOf = (source: Partial<MasterTerms>): MasterTerms => ({
+  skills: source.skills ?? EMPTY_MASTER_TERMS.skills,
+  workDays: source.workDays ?? EMPTY_MASTER_TERMS.workDays,
+  workHours: source.workHours ?? EMPTY_MASTER_TERMS.workHours,
+  visitFee: source.visitFee ?? EMPTY_MASTER_TERMS.visitFee,
+  warrantyMonths: source.warrantyMonths ?? EMPTY_MASTER_TERMS.warrantyMonths,
+  teamSize: source.teamSize ?? EMPTY_MASTER_TERMS.teamSize,
+  payments: source.payments ?? EMPTY_MASTER_TERMS.payments,
+  terms: source.terms ?? EMPTY_MASTER_TERMS.terms,
+  languages: source.languages ?? EMPTY_MASTER_TERMS.languages,
+});

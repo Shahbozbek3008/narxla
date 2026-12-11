@@ -12,6 +12,7 @@ import type { ReactNode } from 'react';
 import { CityPicker } from '@/features/city-picker/city-picker';
 import { routing } from '@/i18n/routing';
 import { getViewer } from '@/server/api';
+import { readDistrict } from '@/server/region';
 import { MobileTabBar } from '@/widgets/mobile-tab-bar/mobile-tab-bar';
 import { SiteFooter } from '@/widgets/site-footer/site-footer';
 import { SiteHeader } from '@/widgets/site-header/site-header';
@@ -53,13 +54,14 @@ export default async function LocaleLayout({ children, params }: LayoutProps) {
   const [store, viewer, t] = await Promise.all([cookies(), getViewer(), getTranslations('ui.preloader')]);
   const theme = resolveTheme(store.get(THEME_COOKIE)?.value);
   const region = resolveRegion(store.get(REGION_COOKIE)?.value);
+  const district = await readDistrict(region);
 
   return (
     <html lang={locale} data-theme={theme} className={`${geist.variable} ${inter.variable} ${geistMono.variable}`} suppressHydrationWarning>
       <body className="bg-bg pb-[72px] font-sans text-fg antialiased md:pb-0">
         {!store.has(PRELOADER_COOKIE) && <Preloader label={t('label')} />}
         <NextIntlClientProvider>
-          <Providers viewer={viewer} region={region}>
+          <Providers viewer={viewer} region={region} district={district}>
             {/* Mobile-only location strip above the header: the bar itself is too tight.
                 Not sticky — it scrolls away and the header sticks to the top. */}
             <div className="border-b border-line bg-bg-2 md:hidden">

@@ -45,12 +45,41 @@ export type MasterSummary = {
   rating?: Rating | null;
 };
 
-export type MasterDetail = MasterSummary & {
-  about: string;
-  media: Media[];
-  services: Service[];
-  contact: Contact | null;
+export type Weekday = 'MON' | 'TUE' | 'WED' | 'THU' | 'FRI' | 'SAT' | 'SUN';
+export type PaymentMethod = 'CASH' | 'CARD' | 'TRANSFER';
+export type WorkTerm = 'OWN_TOOLS' | 'MATERIALS' | 'CLEANUP' | 'CONTRACT';
+export type SpokenLanguage = 'uz' | 'ru' | 'en';
+/** Local "HH:MM" times. */
+export type WorkHours = { from: string; to: string };
+
+/** What an owner checks before calling: the master fills these in the profile form. */
+export type MasterTerms = {
+  /** Searchable specialties within the category, e.g. "Hammom", "Keramogranit". */
+  skills: string[];
+  workDays: Weekday[];
+  workHours: WorkHours | null;
+  /** Fee to come and assess the job, in so'm: 0 = free, null = not stated. */
+  visitFee: number | null;
+  /** Warranty on finished work, in months: null = not stated. */
+  warrantyMonths: number | null;
+  /** 1 = works alone, null = not stated. */
+  teamSize: number | null;
+  payments: PaymentMethod[];
+  terms: WorkTerm[];
+  languages: SpokenLanguage[];
 };
+
+export type MasterDetail = MasterSummary &
+  MasterTerms & {
+    about: string;
+    media: Media[];
+    services: Service[];
+    contact: Contact | null;
+    /** Passed moderation; false only when a master views their own pending profile. */
+    verified: boolean;
+    /** When the master joined e-master (ISO). */
+    memberSince: string;
+  };
 
 export type JobSummary = {
   id: string;
@@ -94,7 +123,7 @@ export type MyJob = {
   expiresAt: string;
 };
 
-export type MasterProfileInput = {
+export type MasterProfileInput = MasterTerms & {
   name: string;
   experience: number;
   category: Category;

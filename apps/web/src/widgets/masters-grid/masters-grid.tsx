@@ -8,7 +8,8 @@ import { Link } from '@/i18n/navigation';
 import { MasterCard } from '@/entities/master/master-card';
 import { MasterCallButton } from '@/features/contact-master/master-call-button';
 import { loadMastersAction } from '@/server/actions/misc';
-import { activeFilterCount } from '@/shared/filters';
+import { activeFilterCount, filtersToSearch } from '@/shared/filters';
+import { useRegion } from '@/shared/region';
 import { ROUTES } from '@/shared/routes';
 import { useErrorMessage } from '@/shared/use-error-message';
 
@@ -18,6 +19,7 @@ const PAGE_STAGGER = 12;
 
 export function MastersGrid({ initial, query }: MastersGridProps) {
   const t = useTranslations();
+  const { district: savedDistrict } = useRegion();
   const errorMessage = useErrorMessage();
   const [items, setItems] = useState(initial.items);
   const [cursor, setCursor] = useState(initial.nextCursor);
@@ -42,7 +44,7 @@ export function MastersGrid({ initial, query }: MastersGridProps) {
         {t('masters.empty')}
         {filtered && (
           <Button asChild variant="secondary" size="md">
-            <Link href={ROUTES.masters}>{t('common.resetFilters')}</Link>
+            <Link href={`${ROUTES.masters}${filtersToSearch({ district: ALL_DISTRICTS }, savedDistrict)}`}>{t('common.resetFilters')}</Link>
           </Button>
         )}
       </EmptyState>

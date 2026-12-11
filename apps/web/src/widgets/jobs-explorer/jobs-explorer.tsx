@@ -1,6 +1,6 @@
 'use client';
 
-import { CATEGORY_ICONS, shortBudget, type CatalogPage, type JobSummary, type JobsQuery } from '@e-master/api';
+import { ALL_DISTRICTS, CATEGORY_ICONS, shortBudget, type CatalogPage, type JobSummary, type JobsQuery } from '@e-master/api';
 import { BlurFade, Button, cn, EmptyState, notify, PathIcon, Segmented, staggerDelay } from '@e-master/ui';
 import { X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -14,7 +14,7 @@ import { CatalogResults } from '@/features/catalog-filters/catalog-transition';
 import { CategoryChips } from '@/features/catalog-filters/category-chips';
 import { SortSelect } from '@/features/catalog-filters/sort-select';
 import { loadJobsAction } from '@/server/actions/misc';
-import { activeFilterCount, type CatalogFilters } from '@/shared/filters';
+import { activeFilterCount, filtersToSearch, type CatalogFilters } from '@/shared/filters';
 import { ICONS } from '@/shared/icons';
 import { useRegion } from '@/shared/region';
 import { ROUTES } from '@/shared/routes';
@@ -33,7 +33,7 @@ export function JobsExplorer({ initial, query, filters, now }: JobsExplorerProps
   const t = useTranslations();
   const errorMessage = useErrorMessage();
   const { viewer, openAuth } = useAuth();
-  const { region } = useRegion();
+  const { region, district: savedDistrict } = useRegion();
   const districtName = useDistrictName(region);
   const [jobs, setJobs] = useState(initial.items);
   const [cursor, setCursor] = useState(initial.nextCursor);
@@ -132,7 +132,7 @@ export function JobsExplorer({ initial, query, filters, now }: JobsExplorerProps
                 {t('jobs.empty')}
                 {activeFilterCount(filters) > 0 && (
                   <Button asChild variant="secondary" size="md">
-                    <Link href={ROUTES.jobs}>{t('common.resetFilters')}</Link>
+                    <Link href={`${ROUTES.jobs}${filtersToSearch({ district: ALL_DISTRICTS }, savedDistrict)}`}>{t('common.resetFilters')}</Link>
                   </Button>
                 )}
               </EmptyState>

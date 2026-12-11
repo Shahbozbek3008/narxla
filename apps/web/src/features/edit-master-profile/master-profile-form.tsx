@@ -1,6 +1,25 @@
 'use client';
 
-import { CATEGORIES, districtsOf, formatNumber, formatPhone, PRICE_UNITS, regionOf, type MyMasterProfile, type PriceUnit } from '@e-master/api';
+import {
+  CATEGORIES,
+  districtsOf,
+  formatNumber,
+  formatPhone,
+  MASTER_SKILL_LENGTH_MAX,
+  MASTER_SKILLS_MAX,
+  PAYMENT_METHODS,
+  PRICE_UNITS,
+  regionOf,
+  SPOKEN_LANGUAGES,
+  WEEKDAYS,
+  WORK_TERMS,
+  type MyMasterProfile,
+  type PaymentMethod,
+  type PriceUnit,
+  type SpokenLanguage,
+  type Weekday,
+  type WorkTerm,
+} from '@e-master/api';
 import { Button, Form, FormChoiceGroup, FormInput, FormSelect, FormTextarea, Input, notify } from '@e-master/ui';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslations } from 'next-intl';
@@ -15,11 +34,14 @@ import { ICONS } from '@/shared/icons';
 import { useRegion } from '@/shared/region';
 import { useDistrictLabel, useDistrictName } from '@/shared/use-district-names';
 import { useErrorMessage } from '@/shared/use-error-message';
+import { FormSkillsField } from './form-skills-field';
 import {
   createMasterProfileSchema,
   MASTER_ABOUT_MAX,
   MASTER_MEDIA_LIMIT,
   MASTER_NAME_MAX,
+  MASTER_TEAM_MAX,
+  MASTER_WARRANTY_MAX,
   profileToValues,
   TELEGRAM_MAX,
   valuesToProfileInput,
@@ -46,7 +68,7 @@ export function MasterProfileForm({ profile, name, phone }: MasterProfileFormPro
   const { region: selectedRegion } = useRegion();
   const [pending, startTransition] = useTransition();
   const schema = useMemo(
-    () => createMasterProfileSchema({ name: t('profile.errorName'), price: t('profile.errorPrice'), districts: t('profile.errorDistricts') }),
+    () => createMasterProfileSchema({ name: t('profile.errorName'), price: t('profile.errorPrice'), districts: t('profile.errorDistricts'), hours: t('profile.errorHours') }),
     [t],
   );
   const form = useForm<MasterProfileValues>({ resolver: zodResolver(schema), defaultValues: profileToValues(profile, name) });
@@ -61,6 +83,10 @@ export function MasterProfileForm({ profile, name, phone }: MasterProfileFormPro
       districtsOf(workRegion).map(({ slug, kind }) => ({ value: slug, label: kind === 'city' ? districtLabel(slug) : districtName(slug) })),
     [workRegion, districtName, districtLabel],
   );
+  const dayOptions = useMemo(() => WEEKDAYS.map((day) => ({ value: day, label: t(`weekdays.${day}`) })), [t]);
+  const paymentOptions = useMemo(() => PAYMENT_METHODS.map((method) => ({ value: method, label: t(`payments.${method}`) })), [t]);
+  const termOptions = useMemo(() => WORK_TERMS.map((term) => ({ value: term, label: t(`workTerms.${term}`) })), [t]);
+  const languageOptions = useMemo(() => SPOKEN_LANGUAGES.map((language) => ({ value: language, label: t(`spokenLanguages.${language}`) })), [t]);
   const unitOptions = useMemo(() => PRICE_UNITS.map((unit) => ({ value: unit, label: t('common.currencyPer', { unit: t(`units.${unit}`) }) })), [t]);
 
   const submit = (values: MasterProfileValues) =>
@@ -146,6 +172,88 @@ export function MasterProfileForm({ profile, name, phone }: MasterProfileFormPro
           label={t('profile.districts')}
           hint={t('profile.districtsHint')}
           options={districtOptions}
+          kind="pill"
+          fieldClassName="col-span-full"
+        />
+      </FormSection>
+      <FormSection title={t('profile.details')} aside={t('profile.detailsAside')} columns>
+        <FormSkillsField<MasterProfileValues, 'skills'>
+          name="skills"
+          label={t('profile.skills')}
+          hint={t('profile.skillsHint', { max: MASTER_SKILLS_MAX })}
+          placeholder={t('profile.skillsPlaceholder')}
+          addLabel={t('profile.addSkill')}
+          removeLabel={(skill) => t('profile.removeSkill', { skill })}
+          max={MASTER_SKILLS_MAX}
+          maxLength={MASTER_SKILL_LENGTH_MAX}
+          fieldClassName="col-span-full"
+        />
+        <FormChoiceGroup<MasterProfileValues, 'workDays', Weekday>
+          name="workDays"
+          multiple
+          label={t('profile.workDays')}
+          optional={t('ui.optional')}
+          options={dayOptions}
+          kind="pill"
+          fieldClassName="col-span-full"
+        />
+        <FormInput<MasterProfileValues, 'workFrom'> name="workFrom" type="time" label={t('profile.workFrom')} optional={t('ui.optional')} className="tnum" />
+        <FormInput<MasterProfileValues, 'workTo'> name="workTo" type="time" label={t('profile.workTo')} optional={t('ui.optional')} className="tnum" />
+        <FormInput<MasterProfileValues, 'visitFee'>
+          name="visitFee"
+          label={t('profile.visitFee')}
+          optional={t('ui.optional')}
+          hint={t('profile.visitFeeHint')}
+          inputMode="numeric"
+          maxLength={9}
+          className="tnum"
+          format={formatInteger}
+          parse={parseInteger}
+        />
+        <FormInput<MasterProfileValues, 'warrantyMonths'>
+          name="warrantyMonths"
+          label={t('profile.warranty')}
+          optional={t('ui.optional')}
+          inputMode="numeric"
+          maxLength={String(MASTER_WARRANTY_MAX).length}
+          className="tnum pr-12"
+          format={formatInteger}
+          parse={parseInteger}
+          suffix={<span className="pr-1 text-[13px] text-fg-3">{t('profile.warrantyUnit')}</span>}
+        />
+        <FormInput<MasterProfileValues, 'teamSize'>
+          name="teamSize"
+          label={t('profile.teamSize')}
+          optional={t('ui.optional')}
+          inputMode="numeric"
+          maxLength={String(MASTER_TEAM_MAX).length}
+          className="tnum"
+          format={formatInteger}
+          parse={parseInteger}
+        />
+        <FormChoiceGroup<MasterProfileValues, 'languages', SpokenLanguage>
+          name="languages"
+          multiple
+          label={t('profile.languages')}
+          optional={t('ui.optional')}
+          options={languageOptions}
+          kind="pill"
+        />
+        <FormChoiceGroup<MasterProfileValues, 'payments', PaymentMethod>
+          name="payments"
+          multiple
+          label={t('profile.payments')}
+          optional={t('ui.optional')}
+          options={paymentOptions}
+          kind="pill"
+          fieldClassName="col-span-full"
+        />
+        <FormChoiceGroup<MasterProfileValues, 'terms', WorkTerm>
+          name="terms"
+          multiple
+          label={t('profile.workTerms')}
+          optional={t('ui.optional')}
+          options={termOptions}
           kind="pill"
           fieldClassName="col-span-full"
         />

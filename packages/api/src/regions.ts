@@ -382,6 +382,9 @@ export const DEFAULT_REGION: RegionSlug = 'tashkent';
 /** Cookie keeps its historical name so existing visitors keep their choice. */
 export const REGION_COOKIE = 'em-city';
 
+/** The visitor's district inside that region; 'all' or missing = the whole region. */
+export const DISTRICT_COOKIE = 'em-district';
+
 /** Values the old flat city picker stored → the region they belong to. */
 const LEGACY_REGION: Record<string, RegionSlug> = {
   termez: 'surkhandarya',

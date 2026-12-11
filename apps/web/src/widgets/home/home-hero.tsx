@@ -81,20 +81,21 @@ type HomeHeroProps = { master?: MasterSummary; job?: JobSummary; now: number };
 export function HomeHero({ master, job, now }: HomeHeroProps) {
   const t = useTranslations();
   const locale = useLocale() as GeoLocale;
-  const { region } = useRegion();
+  const { region, district: savedDistrict } = useRegion();
   const router = useRouter();
   const [mode, setMode] = useState<Mode>("owner");
   const categoryOptions = useCategoryOptions();
   const districtOptions = useDistrictOptions();
   const form = useForm<HeroValues>({
-    defaultValues: { category: ALL_CATEGORIES, district: ALL_DISTRICTS },
+    // The search starts from the visitor's saved location; picking another district here only filters.
+    defaultValues: { category: ALL_CATEGORIES, district: savedDistrict },
   });
 
   const submit = ({ category, district }: HeroValues) => {
     const search = filtersToSearch({
       category: category === ALL_CATEGORIES ? null : category,
       district,
-    });
+    }, savedDistrict);
     router.push(`${mode === "owner" ? ROUTES.masters : ROUTES.jobs}${search}`);
   };
 

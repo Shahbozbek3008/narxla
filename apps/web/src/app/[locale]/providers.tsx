@@ -24,12 +24,22 @@ function UiTextBridge({ children }: { children: ReactNode }) {
   return <UiTextProvider value={value}>{children}</UiTextProvider>;
 }
 
-export function Providers({ viewer, region, children }: { viewer: SessionUser | null; region: RegionSlug; children: ReactNode }) {
+export function Providers({
+  viewer,
+  region,
+  district,
+  children,
+}: {
+  viewer: SessionUser | null;
+  region: RegionSlug;
+  district: string;
+  children: ReactNode;
+}) {
   return (
     <ProgressProvider color="var(--accent)" height="2px" options={{ showSpinner: false }} delay={120} shallowRouting>
       <MotionProvider>
         <UiTextBridge>
-          <RegionProvider initial={region}>
+          <RegionProvider initial={region} initialDistrict={district}>
           <AuthProvider viewer={viewer}>
             {children}
             <AuthDialog />

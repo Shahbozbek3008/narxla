@@ -1,4 +1,5 @@
-import type { Category, GeoPoint, JobStatus, Media, ModStatus, PriceUnit, Rating, Rejection, ReportReason, ReportStatus, ReportTarget, Role } from '../../model';
+import { EMPTY_MASTER_TERMS } from '../../dicts';
+import type { Category, GeoPoint, JobStatus, MasterTerms, Media, ModStatus, PriceUnit, Rating, Rejection, ReportReason, ReportStatus, ReportTarget, Role } from '../../model';
 
 const PHOTOS: Record<Category | 'GENERAL', string[]> = {
   TILING: ['1584622650111-993a426fbf0a', '1552321554-5fefe8c9ef14', '1600566752355-35792bedcfea', '1620626011761-996317b8d101', '1507652313519-d4e9174996dd', '1564540586988-aa4e53c3d799'],
@@ -34,7 +35,7 @@ export function buildMedia(prefix: string, category: Category | 'GENERAL', photo
 
 export type UserRow = { id: string; phone: string; name: string | null; role: Role; status: ModStatus; createdAt: string };
 
-export type MasterRow = {
+export type MasterRow = MasterTerms & {
   userId: string;
   category: Category;
   experience: number;
@@ -112,6 +113,76 @@ export function seedDatabase() {
     'u-master-5': { average: 3.9, count: 6 },
   };
 
+  // Demo work terms; a master who skipped a field keeps the empty default.
+  const TERMS: Record<string, Partial<MasterTerms>> = {
+    'u-master-1': {
+      skills: ['Hammom', 'Oshxona fartugi', 'Keramogranit', 'Mozaika', 'Lazer nivelir', 'Issiq pol'],
+      workDays: ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'],
+      workHours: { from: '08:00', to: '19:00' },
+      visitFee: 0,
+      warrantyMonths: 12,
+      teamSize: 2,
+      payments: ['CASH', 'CARD', 'TRANSFER'],
+      terms: ['OWN_TOOLS', 'CLEANUP', 'CONTRACT'],
+      languages: ['uz', 'ru'],
+    },
+    'u-master-2': {
+      skills: ['Elektr shit', 'Kabel tortish', 'Yoritish', 'Avtomat almashtirish', 'Yer ulash'],
+      workDays: ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'],
+      workHours: { from: '09:00', to: '21:00' },
+      visitFee: 50000,
+      warrantyMonths: 6,
+      teamSize: 1,
+      payments: ['CASH', 'CARD'],
+      terms: ['OWN_TOOLS', 'MATERIALS'],
+      languages: ['uz', 'ru'],
+    },
+    'u-master-3': {
+      skills: ['Osma shift', 'Peregorodka', 'Nisha', 'LED yoritish', 'Knauf'],
+      workDays: ['MON', 'TUE', 'WED', 'THU', 'FRI'],
+      workHours: { from: '08:00', to: '18:00' },
+      visitFee: 0,
+      warrantyMonths: 12,
+      teamSize: 3,
+      payments: ['CASH', 'TRANSFER'],
+      terms: ['OWN_TOOLS', 'MATERIALS', 'CLEANUP', 'CONTRACT'],
+      languages: ['uz'],
+    },
+    'u-master-4': {
+      skills: ['Truba almashtirish', 'Isitish tizimi', 'Kanalizatsiya', 'Kotyol ulash', 'Unitaz', 'Hovli uy'],
+      workDays: ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'],
+      workHours: { from: '08:00', to: '20:00' },
+      visitFee: 0,
+      warrantyMonths: 24,
+      teamSize: 2,
+      payments: ['CASH', 'CARD', 'TRANSFER'],
+      terms: ['OWN_TOOLS', 'MATERIALS', 'CONTRACT'],
+      languages: ['uz', 'ru'],
+    },
+    'u-master-5': {
+      skills: ['Shpaklyovka', 'Bo‘yash', 'Devor tekislash', 'Dekorativ suvoq'],
+      workDays: ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'],
+      workHours: { from: '09:00', to: '18:00' },
+      visitFee: null,
+      warrantyMonths: null,
+      teamSize: 1,
+      payments: ['CASH'],
+      terms: ['OWN_TOOLS'],
+      languages: ['uz'],
+    },
+    'u-master-6': {
+      skills: ['Konditsioner o‘rnatish', 'Trassa', 'Freon', 'Tozalash'],
+      workDays: ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'],
+      workHours: { from: '09:00', to: '20:00' },
+      visitFee: 0,
+      warrantyMonths: 6,
+      teamSize: 2,
+      payments: ['CASH', 'CARD'],
+      terms: ['OWN_TOOLS', 'MATERIALS', 'CLEANUP'],
+      languages: ['uz', 'ru'],
+    },
+  };
+
   const master = (
     userId: string,
     category: Category,
@@ -126,6 +197,8 @@ export function seedDatabase() {
     services: [string, number, PriceUnit][],
     status: ModStatus = 'ACTIVE',
   ): MasterRow => ({
+    ...EMPTY_MASTER_TERMS,
+    ...TERMS[userId],
     userId,
     category,
     experience,

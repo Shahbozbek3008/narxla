@@ -8,6 +8,7 @@ import { useForm, useWatch } from 'react-hook-form';
 import { useIntlRouter as useRouter, usePathname } from '@/i18n/navigation';
 import { filtersToSearch, type CatalogFilters as Filters } from '@/shared/filters';
 import { ICONS } from '@/shared/icons';
+import { useRegion } from '@/shared/region';
 import { useCatalogTransition } from './catalog-transition';
 import { ALL_CATEGORIES, useCategoryOptions, useDistrictOptions, useShortLabel, type CategoryValue } from './use-catalog-options';
 
@@ -28,6 +29,7 @@ function useFilterForm(filters: Filters) {
   const router = useRouter();
   const pathname = usePathname();
   const { start: startTransition } = useCatalogTransition();
+  const { district: savedDistrict } = useRegion();
   const form = useForm<FilterValues>({ values: toValues(filters) });
   const { sort } = filters;
 
@@ -38,7 +40,7 @@ function useFilterForm(filters: Filters) {
       callback: ({ values: next, name }) => {
         if (!name) return;
         window.clearTimeout(timer);
-        const href = `${pathname}${filtersToSearch(toFilters(next, sort))}`;
+        const href = `${pathname}${filtersToSearch(toFilters(next, sort), savedDistrict)}`;
         timer = window.setTimeout(() => startTransition(() => router.replace(href, { scroll: false })), name === 'q' ? SEARCH_DELAY : 0);
       },
     });
@@ -46,7 +48,7 @@ function useFilterForm(filters: Filters) {
       unsubscribe();
       window.clearTimeout(timer);
     };
-  }, [form, pathname, router, startTransition, sort]);
+  }, [form, pathname, router, startTransition, sort, savedDistrict]);
 
   return form;
 }

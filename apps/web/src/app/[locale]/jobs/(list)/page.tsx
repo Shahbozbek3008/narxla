@@ -4,7 +4,7 @@ import { getTranslations } from 'next-intl/server';
 import { CatalogTransition } from '@/features/catalog-filters/catalog-transition';
 import { getApi } from '@/server/api';
 import { requestTime } from '@/server/clock';
-import { readRegion } from '@/server/region';
+import { readDistrict, readRegion } from '@/server/region';
 import { parseFilters, toQuery, type SearchParams } from '@/shared/filters';
 import { JobsExplorer } from '@/widgets/jobs-explorer/jobs-explorer';
 
@@ -16,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function JobsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const [t, params] = await Promise.all([getTranslations('jobs'), searchParams]);
   const region = await readRegion();
-  const filters = parseFilters(params, region);
+  const filters = parseFilters(params, region, await readDistrict(region));
   const query = { ...toQuery(filters), region };
   const page = await (await getApi()).jobs.list(query);
 

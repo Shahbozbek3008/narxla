@@ -1,4 +1,4 @@
-import { CATEGORIES, DEFAULT_JOB_SORT, JOB_LIFETIME_DAYS } from "../../dicts";
+import { CATEGORIES, DEFAULT_JOB_SORT, JOB_LIFETIME_DAYS, masterTermsOf } from "../../dicts";
 import {
   ALL_DISTRICTS,
   DEFAULT_REGION,
@@ -121,6 +121,8 @@ export function createMockPublicApi(token: string | null): PublicApi {
   };
   const userOf = (id: string) => db.users.find((item) => item.id === id)!;
 
+  const termsOf = masterTermsOf;
+
   const masterSummary = (row: MasterRow): MasterSummary => ({
     id: row.userId,
     name: userOf(row.userId).name ?? "",
@@ -160,6 +162,7 @@ export function createMockPublicApi(token: string | null): PublicApi {
   });
 
   const myProfile = (row: MasterRow): MyMasterProfile => ({
+    ...termsOf(row),
     name: userOf(row.userId).name ?? "",
     experience: row.experience,
     category: row.category,
@@ -256,7 +259,7 @@ export function createMockPublicApi(token: string | null): PublicApi {
           .filter(
             (row) =>
               !term ||
-              `${userOf(row.userId).name} ${row.about}`
+              `${userOf(row.userId).name} ${row.about} ${(row.skills ?? []).join(" ")}`
                 .toLowerCase()
                 .includes(term),
           )
@@ -271,7 +274,10 @@ export function createMockPublicApi(token: string | null): PublicApi {
         const user = userOf(row.userId);
         const detail: MasterDetail = {
           ...masterSummary(row),
+          ...termsOf(row),
           about: row.about,
+          memberSince: user.createdAt,
+          verified: row.status === "ACTIVE",
           media: row.media,
           services: row.services,
           contact: owner ? { phone: user.phone, telegram: row.telegram } : null,
@@ -407,6 +413,7 @@ export function createMockPublicApi(token: string | null): PublicApi {
             [],
         );
         const next: MasterRow = {
+          ...termsOf(input),
           userId: user.id,
           category: input.category,
           experience: input.experience,

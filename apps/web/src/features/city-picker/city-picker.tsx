@@ -4,7 +4,6 @@ import {
   ALL_DISTRICTS,
   DISTRICTS,
   districtsOf,
-  isDistrictIn,
   REGION_SLUGS,
   regionName,
   type GeoLocale,
@@ -32,9 +31,10 @@ const CATALOGS: string[] = [ROUTES.masters, ROUTES.jobs];
 const normalize = (value: string) => value.toLocaleLowerCase().replace(/[‘’ʻʼ'`]/g, '');
 
 /**
- * Two-step location picker: region → its districts (as OLX/Uzum do). The region is the site-wide
- * setting (cookie, RegionProvider); the district is the catalogue's URL filter, so choosing one
- * applies it to the current catalogue or opens the masters catalogue filtered by it. Search spans
+ * Two-step location picker: region → its districts (as OLX/Uzum do). Region and district are the
+ * visitor's site-wide location (cookies, RegionProvider): choosing one saves it and re-renders the
+ * current page. Catalogues start their district filter from it, but their own filter (and clearing
+ * it) lives in the URL and never changes this setting. Search spans
  * both levels: "Marg‘ilon" finds the city and selects region + district in one go.
  */
 export function CityPicker({ className }: { className?: string }) {
@@ -44,7 +44,7 @@ export function CityPicker({ className }: { className?: string }) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
-  const { region, setRegion } = useRegion();
+  const { region, district: savedDistrict, setLocation } = useRegion();
   const districtName = useDistrictName();
   const districtLabel = useDistrictLabel();
   const [open, setOpen] = useState(false);
@@ -53,8 +53,8 @@ export function CityPicker({ className }: { className?: string }) {
   const query = normalize(useWatch({ control: form.control, name: 'q' }).trim());
 
   const onCatalog = CATALOGS.includes(pathname);
-  const urlDistrict = params.get(FILTER_KEYS.district) ?? '';
-  const activeDistrict = onCatalog && isDistrictIn(region, urlDistrict) ? urlDistrict : ALL_DISTRICTS;
+  // The header shows the saved location only; a catalogue's own district filter never changes it.
+  const activeDistrict = savedDistrict;
   const label = (slug: string, kind: 'district' | 'city') => (kind === 'city' ? districtLabel(slug) : districtName(slug));
 
   const toggle = (next: boolean) => {
@@ -64,23 +64,21 @@ export function CityPicker({ className }: { className?: string }) {
     setView(null);
   };
 
+  // Picking a location only saves it: the visitor stays on this page, which re-renders for the new place.
   const apply = (nextRegion: RegionSlug, district: string) => {
     toggle(false);
     if (nextRegion === region && district === activeDistrict) return;
 
-    if (onCatalog) {
-      // Stay on this catalogue, swap only the district filter (other filters are kept).
+    if (onCatalog && params.has(FILTER_KEYS.district)) {
+      // A catalogue opened from a shared link carries its own district: drop it so the saved one applies
+      // (other filters are kept).
       const search = new URLSearchParams(params);
-      if (district === ALL_DISTRICTS) search.delete(FILTER_KEYS.district);
-      else search.set(FILTER_KEYS.district, district);
-      setRegion(nextRegion, { refresh: false });
+      search.delete(FILTER_KEYS.district);
+      setLocation(nextRegion, district, { refresh: false });
       const qs = search.toString();
-      router.push(qs ? `${pathname}?${qs}` : pathname);
-    } else if (district !== ALL_DISTRICTS) {
-      setRegion(nextRegion, { refresh: false });
-      router.push(`${ROUTES.masters}?${FILTER_KEYS.district}=${district}`);
-    } else if (nextRegion !== region) {
-      setRegion(nextRegion);
+      router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    } else {
+      setLocation(nextRegion, district);
     }
   };
 

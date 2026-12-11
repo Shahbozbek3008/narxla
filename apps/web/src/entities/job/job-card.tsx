@@ -46,7 +46,7 @@ export function JobCard({ job, now, active = false, onHover }: JobCardProps) {
               <PathIcon d={CATEGORY_ICONS[job.category]} size={32} strokeWidth={1.25} />
             </span>
           )}
-          <span className="absolute top-2 left-2 flex h-6 items-center gap-1.5 rounded-md bg-black/55 px-2 text-xs font-medium text-white backdrop-blur-sm">
+          <span className="absolute top-2 left-2 flex h-6 items-center gap-1.5 rounded-md bg-scrim px-2 text-xs font-medium text-white backdrop-blur-sm">
             <PathIcon d={CATEGORY_ICONS[job.category]} size={13} />
             {t(`categories.${job.category}`)}
           </span>
@@ -56,7 +56,7 @@ export function JobCard({ job, now, active = false, onHover }: JobCardProps) {
             </span>
           )}
           {job.photoCount > 0 && (
-            <span className="absolute right-2 bottom-2 flex h-6 items-center gap-1 rounded-md bg-black/55 px-2 text-xs text-white backdrop-blur-sm">
+            <span className="absolute right-2 bottom-2 flex h-6 items-center gap-1 rounded-md bg-scrim px-2 text-xs text-white backdrop-blur-sm">
               <PathIcon d={ICONS.image} size={12} />
               {job.photoCount}
             </span>

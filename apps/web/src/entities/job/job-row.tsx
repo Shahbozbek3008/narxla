@@ -24,7 +24,7 @@ export function JobRow({ job, now }: { job: JobSummary; now: number }) {
         >
           {!job.cover && <PathIcon d={CATEGORY_ICONS[job.category]} size={18} className="text-fg-3" />}
           {job.photoCount > 0 && (
-            <span className="absolute right-1 bottom-1 flex h-[18px] items-center rounded px-[5px] text-[10px] leading-none text-white [background:rgba(0,0,0,.55)]">
+            <span className="absolute right-1 bottom-1 flex h-[18px] items-center rounded px-[5px] text-[10px] leading-none text-white bg-scrim">
               {t('common.photos', { count: job.photoCount })}
             </span>
           )}

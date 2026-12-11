@@ -32,7 +32,7 @@ export function MasterContactCard({ master }: { master: MasterDetail }) {
           {contact.telegram && (
             <Button asChild variant="outline" size="lg" className="h-[42px] text-sm font-medium">
               <a href={`https://t.me/${contact.telegram}`} target="_blank" rel="noreferrer">
-                <PathIcon d={ICONS.telegram} size={15} strokeWidth={1.75} stroke="#2AABEE" />
+                <PathIcon d={ICONS.telegram} size={15} strokeWidth={1.75} className="text-telegram" />
                 {t('telegram', { username: contact.telegram })}
               </a>
             </Button>

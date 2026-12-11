@@ -24,6 +24,7 @@
   --color-ok-soft: var(--ok-soft);
   --color-bad: var(--bad);
   --color-bad-soft: var(--bad-soft);
+  --color-on-bad: var(--on-bad);
   --color-warn: var(--warn);
   --color-warn-soft: var(--warn-soft);
   --color-accent: var(--accent);
@@ -32,6 +33,8 @@
   --color-accent-text: var(--accent-text);
   --color-accent-soft: var(--accent-soft);
   --color-glow: var(--glow);
+  --color-scrim: var(--scrim);
+  --color-telegram: var(--telegram);
 
   --color-background: var(--bg);
   --color-foreground: var(--fg);

@@ -14,8 +14,17 @@ import type { MapMarker, MapViewProps } from './types';
 const CITY_ZOOM = 11;
 const REGION_ZOOM = 9;
 const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/';
-const AMBER = '#F4A93B';
 const HINT_MS = 1400;
+const FALLBACK_ACCENT = '#F4A93B';
+
+// Leaflet paths take a literal color, so the accent token is re-read whenever the theme flips.
+function useAccent() {
+  const theme = useDocumentTheme();
+  return useMemo(
+    () => (theme && getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()) || FALLBACK_ACCENT,
+    [theme],
+  );
+}
 
 const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
 
@@ -221,6 +230,7 @@ export default function LeafletMap({
   onMapClick,
   onPick,
 }: MapViewProps) {
+  const accent = useAccent();
   const mobile = useIsMobile();
   const touch = useMemo(() => L.Browser.mobile, []);
   const { region } = useRegion();
@@ -252,11 +262,11 @@ export default function LeafletMap({
               center={[marker.point.lat, marker.point.lng]}
               radius={APPROXIMATE_RADIUS_METERS}
               pathOptions={{
-                color: AMBER,
+                color: accent,
                 weight: 1,
                 opacity: marker.active ? 0.9 : 0.5,
                 dashArray: '3 4',
-                fillColor: AMBER,
+                fillColor: accent,
                 fillOpacity: marker.active ? 0.2 : 0.08,
               }}
             />

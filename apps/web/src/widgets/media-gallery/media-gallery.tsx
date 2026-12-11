@@ -32,7 +32,7 @@ export function MediaGallery({ media, className }: MediaGalleryProps) {
               <>
                 <PathIcon d={ICONS.video} size={28} />
                 {item.duration !== null && (
-                  <span className="tnum absolute right-1.5 bottom-1.5 flex h-5 items-center rounded px-1.5 text-[11px] text-white [background:rgba(0,0,0,.6)]">
+                  <span className="tnum absolute right-1.5 bottom-1.5 flex h-5 items-center rounded px-1.5 text-[11px] text-white bg-scrim">
                     {formatDuration(item.duration)}
                   </span>
                 )}

@@ -17,7 +17,7 @@ export const buttonVariants = cva(
         outline: 'border border-line-2 bg-transparent text-fg hover:bg-s2',
         ghost: 'bg-transparent text-fg-2 hover:bg-s2 hover:text-fg',
         inverse: 'bg-fg font-semibold text-bg hover:opacity-90',
-        danger: 'bg-bad font-semibold text-white hover:opacity-90',
+        danger: 'bg-bad font-semibold text-on-bad hover:opacity-90',
         'danger-outline': 'border border-bad bg-transparent text-bad hover:bg-bad-soft',
       },
       size: {

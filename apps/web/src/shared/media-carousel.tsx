@@ -107,7 +107,7 @@ export function MediaCarousel({ media, onOpen, className }: MediaCarouselProps) 
                   <PathIcon d={ICONS.video} size={22} />
                 </span>
                 {item.duration !== null && (
-                  <span className="tnum absolute right-2 bottom-2 flex h-5 items-center rounded px-1.5 text-[11px] [background:rgba(0,0,0,.6)]">
+                  <span className="tnum absolute right-2 bottom-2 flex h-5 items-center rounded px-1.5 text-[11px] bg-scrim">
                     {formatDuration(item.duration)}
                   </span>
                 )}
@@ -118,7 +118,7 @@ export function MediaCarousel({ media, onOpen, className }: MediaCarouselProps) 
       </div>
       {media.length > 1 && (
         <>
-          <span className="tnum pointer-events-none absolute top-2 right-[calc(14%+8px)] flex h-6 items-center rounded-full px-2 text-xs font-medium text-white [background:rgba(0,0,0,.55)]">
+          <span className="tnum pointer-events-none absolute top-2 right-[calc(14%+8px)] flex h-6 items-center rounded-full px-2 text-xs font-medium text-white bg-scrim">
             {active + 1} / {media.length}
           </span>
           {media.length <= MAX_DOTS && (

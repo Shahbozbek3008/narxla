@@ -11,7 +11,7 @@ export const badgeVariants = cva('inline-flex h-[22px] shrink-0 items-center gap
       muted: 'bg-s3 text-fg-3',
       accent: 'bg-accent-soft text-accent-text',
       neutral: 'bg-s3 text-fg-2',
-      overlay: 'bg-black/55 text-white',
+      overlay: 'bg-scrim text-white',
     },
   },
   defaultVariants: { tone: 'neutral' },

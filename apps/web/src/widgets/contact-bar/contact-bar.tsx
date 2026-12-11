@@ -49,7 +49,7 @@ export function ContactBar({ caption, headline, contact }: ContactBarProps) {
           {contact.telegram && (
             <Button asChild variant="secondary" size="lg" className="size-11 px-0">
               <a href={`https://t.me/${contact.telegram}`} target="_blank" rel="noreferrer" aria-label={t('telegram', { username: contact.telegram })}>
-                <PathIcon d={ICONS.telegram} size={17} strokeWidth={1.75} stroke="#2AABEE" />
+                <PathIcon d={ICONS.telegram} size={17} strokeWidth={1.75} className="text-telegram" />
               </a>
             </Button>
           )}

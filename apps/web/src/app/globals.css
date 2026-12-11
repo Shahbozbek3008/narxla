@@ -123,11 +123,6 @@ body {
     border-color 0.15s;
 }
 
-.map-pin.is-active {
-  scale: 1.08;
-  animation: pill-pop 0.32s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
 .map-pin.is-active .map-pin__tag,
 .map-pin.is-active .map-pin__tail {
   border-color: var(--accent);

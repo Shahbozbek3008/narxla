@@ -29,7 +29,7 @@ export function JoinCta() {
       <div className="relative flex flex-col items-start gap-2.5">
         {PERKS.map((perk) => (
           <span key={perk} className="flex items-center gap-2.5 text-[15px]">
-            <PathIcon d={ICONS.check} size={18} strokeWidth={2} className="text-accent-text" />
+            <PathIcon d={ICONS.check} size={18} strokeWidth={2} className="text-ok" />
             {t(`joinPerks.${perk}`)}
           </span>
         ))}

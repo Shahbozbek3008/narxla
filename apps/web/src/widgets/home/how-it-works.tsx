@@ -25,7 +25,7 @@ export function HowItWorks() {
             <ol className="m-0 list-none p-0">
               {STEPS.map((step, index) => (
                 <li key={step} className="grid grid-cols-[28px_minmax(0,1fr)] gap-3 border-b border-line px-5 py-4 last:border-b-0">
-                  <span className="pt-0.5 font-mono text-xs text-fg-3">{String(index + 1).padStart(2, '0')}</span>
+                  <span className="text-[17px] leading-6 font-semibold text-fg-3 tabular-nums">{index + 1}</span>
                   <span>
                     <span className="block text-[15px] font-semibold">{t(`${column.key}.${step}.title`)}</span>
                     <span className="mt-0.5 block text-sm leading-[22px] text-fg-2">{t(`${column.key}.${step}.text`)}</span>

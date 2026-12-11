@@ -9,7 +9,6 @@ import { ROUTES } from '@/shared/routes';
 import { ContactBar } from '@/widgets/contact-bar/contact-bar';
 import { MasterContactCard } from '@/widgets/contact-card/master-contact-card';
 import { MediaGallery } from '@/widgets/media-gallery/media-gallery';
-import { MasterAreaMap } from './master-area-map';
 import { MasterFacts, MasterSkills } from './master-facts';
 
 export function MasterProfile({ master, now }: { master: MasterDetail; now: number }) {
@@ -22,33 +21,30 @@ export function MasterProfile({ master, now }: { master: MasterDetail; now: numb
       <BackLink href={ROUTES.masters}>{t('master.back')}</BackLink>
       <div className="mt-4 grid items-start gap-7 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex min-w-0 flex-col gap-7">
-          <div className="flex flex-col gap-5">
-            <div className="flex items-center gap-4">
-              <Avatar
-                initials={initialsOf(master.name)}
-                color={avatarColor(master.id)}
-                className="size-14 shrink-0 font-display text-2xl md:size-[72px]"
-              />
-              <div className="min-w-0">
-                <h1 className="m-0 flex flex-wrap items-center gap-2 font-display text-[clamp(24px,3vw,30px)] leading-[1.15] font-semibold tracking-[-0.04em]">
-                  {master.name}
-                  {master.busy && <Badge tone="warn">{t('masters.busy')}</Badge>}
-                </h1>
-                <div className="mt-1 text-fg-2">
-                  {t(`categories.${master.category}`)} · {t('common.experience', { years: master.experience })}
-                </div>
-                <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5">
-                  {master.rating !== undefined && <MasterRating rating={master.rating} size="lg" />}
-                  {master.verified && (
-                    <span title={t('master.verifiedHint')} className="flex items-center gap-1.5 text-[13px] font-medium text-ok">
-                      <PathIcon d={ICONS.shieldCheck} size={16} strokeWidth={1.75} />
-                      {t('master.verified')}
-                    </span>
-                  )}
-                </div>
+          <div className="flex items-center gap-4">
+            <Avatar
+              initials={initialsOf(master.name)}
+              color={avatarColor(master.id)}
+              className="size-14 shrink-0 font-display text-2xl md:size-[72px]"
+            />
+            <div className="min-w-0">
+              <h1 className="m-0 flex flex-wrap items-center gap-2 font-display text-[clamp(24px,3vw,30px)] leading-[1.15] font-semibold tracking-[-0.04em]">
+                {master.name}
+                {master.busy && <Badge tone="warn">{t('masters.busy')}</Badge>}
+              </h1>
+              <div className="mt-1 text-fg-2">
+                {t(`categories.${master.category}`)} · {t('common.experience', { years: master.experience })}
+              </div>
+              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                {master.rating !== undefined && <MasterRating rating={master.rating} size="lg" />}
+                {master.verified && (
+                  <span title={t('master.verifiedHint')} className="flex items-center gap-1.5 text-[13px] font-medium text-ok">
+                    <PathIcon d={ICONS.shieldCheck} size={16} strokeWidth={1.75} />
+                    {t('master.verified')}
+                  </span>
+                )}
               </div>
             </div>
-            <MasterSkills skills={master.skills} />
           </div>
           <MasterFacts master={master} now={now} />
           {master.media.length > 0 && (
@@ -79,10 +75,10 @@ export function MasterProfile({ master, now }: { master: MasterDetail; now: numb
               <p className="m-0 mt-2 max-w-[65ch] whitespace-pre-line text-fg-2">{master.about}</p>
             </section>
           )}
+          <MasterSkills skills={master.skills} />
         </div>
-        <div className="flex flex-col gap-4 lg:sticky lg:top-[84px]">
+        <div className="lg:sticky lg:top-[84px]">
           <MasterContactCard master={master} />
-          <MasterAreaMap master={master} />
         </div>
       </div>
       <ContactBar caption={master.name} headline={priceLabels.text(master.priceFrom, master.priceUnit)} contact={master.contact} />

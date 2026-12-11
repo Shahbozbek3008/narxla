@@ -5,7 +5,7 @@ import { useDocumentTheme, useIsMobile } from '@e-master/ui';
 import L from 'leaflet';
 import { Minus, Plus, Scan } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AttributionControl, Circle, MapContainer, Marker, TileLayer, useMap, useMapEvents } from 'react-leaflet';
 import { useRegion } from '@/shared/region';
 import type { MapMarker, MapViewProps } from './types';
@@ -44,7 +44,13 @@ const FIT_PADDING_X = 64;
 const FIT_PADDING_TOP = 104;
 const FIT_PADDING_BOTTOM = 32;
 
-const offscreenBelow = (container: HTMLElement) => Math.max(0, container.getBoundingClientRect().bottom - window.innerHeight);
+// A map taller than the window (the mobile catalog) never shows its bottom edge, so markers stay out of that strip.
+// A map that fits the window gets nothing: on the landing it starts below the fold, and that distance is not padding.
+function offscreenBelow(container: HTMLElement) {
+  const rect = container.getBoundingClientRect();
+  if (rect.height <= window.innerHeight) return 0;
+  return Math.min(Math.max(0, rect.bottom - window.innerHeight), rect.height / 2);
+}
 
 const iconFor = (marker: MapMarker) =>
   L.divIcon({ className: '', iconSize: [0, 0], html: marker.label ? pinHtml(marker.label, marker.icon, !!marker.active) : DOT_HTML });
@@ -219,6 +225,35 @@ function TwoFingerHint() {
   );
 }
 
+// Below this zoom the approximate-area circle is a few pixels wide and reads as a stray ring under the pin.
+const AREA_MIN_ZOOM = 13;
+
+function ApproximateAreas({ markers }: { markers: MapMarker[] }) {
+  const map = useMap();
+  const accent = useAccent();
+  const [level, setLevel] = useState(() => map.getZoom());
+  useMapEvents({ zoomend: () => setLevel(map.getZoom()) });
+  if (level < AREA_MIN_ZOOM) return null;
+
+  return markers
+    .filter((marker) => marker.approximate)
+    .map((marker) => (
+      <Circle
+        key={marker.id}
+        center={[marker.point.lat, marker.point.lng]}
+        radius={APPROXIMATE_RADIUS_METERS}
+        pathOptions={{
+          color: accent,
+          weight: 1,
+          opacity: marker.active ? 0.9 : 0.5,
+          dashArray: '3 4',
+          fillColor: accent,
+          fillOpacity: marker.active ? 0.2 : 0.08,
+        }}
+      />
+    ));
+}
+
 export default function LeafletMap({
   markers,
   fitKey,
@@ -230,7 +265,6 @@ export default function LeafletMap({
   onMapClick,
   onPick,
 }: MapViewProps) {
-  const accent = useAccent();
   const mobile = useIsMobile();
   const touch = useMemo(() => L.Browser.mobile, []);
   const { region } = useRegion();
@@ -255,38 +289,24 @@ export default function LeafletMap({
       {pickable && onPick && <Picker onPick={onPick} />}
       {onMapClick && <BackgroundClick onClick={onMapClick} />}
       {touch && <TwoFingerHint />}
+      <ApproximateAreas markers={markers} />
       {markers.map((marker) => (
-        <Fragment key={marker.id}>
-          {marker.approximate && (
-            <Circle
-              center={[marker.point.lat, marker.point.lng]}
-              radius={APPROXIMATE_RADIUS_METERS}
-              pathOptions={{
-                color: accent,
-                weight: 1,
-                opacity: marker.active ? 0.9 : 0.5,
-                dashArray: '3 4',
-                fillColor: accent,
-                fillOpacity: marker.active ? 0.2 : 0.08,
-              }}
-            />
-          )}
-          <Marker
-            position={[marker.point.lat, marker.point.lng]}
-            icon={iconFor(marker)}
-            draggable={marker.draggable}
-            zIndexOffset={marker.active ? 1000 : 0}
-            eventHandlers={{
-              click: () => onMarkerClick?.(marker.id),
-              mouseover: () => onMarkerHover?.(marker.id),
-              mouseout: () => onMarkerHover?.(null),
-              dragend: (event) => {
-                const point = (event.target as L.Marker).getLatLng();
-                onPick?.({ lat: point.lat, lng: point.lng });
-              },
-            }}
-          />
-        </Fragment>
+        <Marker
+        key={marker.id}
+          position={[marker.point.lat, marker.point.lng]}
+          icon={iconFor(marker)}
+          draggable={marker.draggable}
+          zIndexOffset={marker.active ? 1000 : 0}
+          eventHandlers={{
+            click: () => onMarkerClick?.(marker.id),
+            mouseover: () => onMarkerHover?.(marker.id),
+            mouseout: () => onMarkerHover?.(null),
+            dragend: (event) => {
+              const point = (event.target as L.Marker).getLatLng();
+              onPick?.({ lat: point.lat, lng: point.lng });
+            },
+          }}
+        />
       ))}
     </MapContainer>
   );

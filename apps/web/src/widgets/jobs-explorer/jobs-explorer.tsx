@@ -2,12 +2,10 @@
 
 import { ALL_DISTRICTS, CATEGORY_ICONS, shortBudget, type CatalogPage, type JobSummary, type JobsQuery } from '@e-master/api';
 import { BlurFade, Button, cn, EmptyState, notify, PathIcon, Segmented, staggerDelay } from '@e-master/ui';
-import { X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useEffect, useMemo, useState, useTransition } from 'react';
+import { useCallback, useMemo, useState, useTransition } from 'react';
 import { Link } from '@/i18n/navigation';
 import { JobCard } from '@/entities/job/job-card';
-import { JobRow } from '@/entities/job/job-row';
 import { useAuth } from '@/features/auth';
 import { DistrictFilter } from '@/features/catalog-filters/district-filter';
 import { CatalogResults } from '@/features/catalog-filters/catalog-transition';
@@ -20,6 +18,7 @@ import { useRegion } from '@/shared/region';
 import { ROUTES } from '@/shared/routes';
 import { useDistrictName } from '@/shared/use-district-names';
 import { useErrorMessage } from '@/shared/use-error-message';
+import { JobMapPreview } from '@/widgets/map/job-map-preview';
 import { MapNotice } from '@/widgets/map/map-notice';
 import { MapView, type MapMarker } from '@/widgets/map/map-view';
 
@@ -43,13 +42,7 @@ export function JobsExplorer({ initial, query, filters, now }: JobsExplorerProps
   const [selected, setSelected] = useState<string | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const previewJob = jobs.find((job) => job.id === preview);
-
-  useEffect(() => {
-    if (!preview) return;
-    const closeOnEscape = (event: KeyboardEvent) => event.key === 'Escape' && setPreview(null);
-    window.addEventListener('keydown', closeOnEscape);
-    return () => window.removeEventListener('keydown', closeOnEscape);
-  }, [preview]);
+  const closePreview = useCallback(() => setPreview(null), []);
 
   const markers = useMemo<MapMarker[]>(
     () =>
@@ -159,7 +152,7 @@ export function JobsExplorer({ initial, query, filters, now }: JobsExplorerProps
               followActive
               onMarkerHover={setSelected}
               onMarkerClick={setPreview}
-              onMapClick={() => setPreview(null)}
+              onMapClick={closePreview}
             />
             {!viewer && (
               <MapNotice placement="top">
@@ -170,19 +163,13 @@ export function JobsExplorer({ initial, query, filters, now }: JobsExplorerProps
               </MapNotice>
             )}
             {previewJob && (
-              <div key={previewJob.id} className="absolute inset-x-3 top-[84px] z-[1000] animate-pop-in md:top-[68px] md:right-[60px] md:left-4">
-                <div className="relative rounded-xl shadow-3">
-                  <JobRow job={previewJob} now={now} />
-                  <button
-                    type="button"
-                    aria-label={t('ui.close')}
-                    onClick={() => setPreview(null)}
-                    className="absolute -top-2.5 -right-2.5 grid size-7 place-items-center rounded-full border border-line-2 bg-s1 text-fg-2 shadow-2 transition-colors hover:text-fg"
-                  >
-                    <X size={14} strokeWidth={2} />
-                  </button>
-                </div>
-              </div>
+              <JobMapPreview
+                key={previewJob.id}
+                job={previewJob}
+                now={now}
+                onClose={closePreview}
+                className="inset-x-3 top-[84px] md:top-[68px] md:right-[60px] md:left-4"
+              />
             )}
           </div>
         </div>

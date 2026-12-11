@@ -43,7 +43,7 @@ export default async function HomePage() {
       />
       <RoleCards />
       <HomeCategories />
-      <HomeJobsMap jobs={jobs.items} />
+      <HomeJobsMap jobs={jobs.items} now={requestTime()} />
       <HomeMasters masters={masters.items.slice(0, HOME_MASTERS)} />
       <HowItWorks />
       <TrustGrid />

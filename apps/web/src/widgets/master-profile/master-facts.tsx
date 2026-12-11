@@ -1,5 +1,5 @@
 import { formatNumber, WEEKDAYS, weekdayRuns, type MasterDetail } from '@e-master/api';
-import { PathIcon } from '@e-master/ui';
+import { BlockTitle, PathIcon } from '@e-master/ui';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { Link } from '@/i18n/navigation';
@@ -9,17 +9,15 @@ import { useDistrictName } from '@/shared/use-district-names';
 
 const MONTH = 30 * 24 * 60 * 60 * 1000;
 
-/** Specialty tags; each one opens the masters catalog searched by that word. */
+/** Specialty tags at the end of the profile; each one opens the masters catalog searched by that word. */
 export function MasterSkills({ skills }: { skills: string[] }) {
   const t = useTranslations('master');
   if (skills.length === 0) return null;
 
   return (
     <section aria-labelledby="master-skills">
-      <h2 id="master-skills" className="m-0 text-[13px] font-medium text-fg-3">
-        {t('skills')}
-      </h2>
-      <ul className="m-0 mt-2 flex list-none flex-wrap gap-1.5 p-0">
+      <BlockTitle id="master-skills">{t('skills')}</BlockTitle>
+      <ul className="m-0 mt-3 flex list-none flex-wrap gap-1.5 p-0">
         {skills.map((skill) => (
           <li key={skill}>
             <Link
@@ -38,7 +36,7 @@ export function MasterSkills({ skills }: { skills: string[] }) {
 
 function Fact({ icon, label, children, wide }: { icon: string; label: string; children: ReactNode; wide?: boolean }) {
   return (
-    <div className={wide ? 'flex gap-3 sm:col-span-2 lg:hidden' : 'flex gap-3'}>
+    <div className={wide ? 'flex gap-3 sm:col-span-2' : 'flex gap-3'}>
       <PathIcon d={icon} size={18} strokeWidth={1.6} className="mt-px shrink-0 text-fg-3" />
       <div className="min-w-0">
         <dt className="text-[13px] text-fg-3">{label}</dt>
@@ -48,7 +46,7 @@ function Fact({ icon, label, children, wide }: { icon: string; label: string; ch
   );
 }
 
-/** The terms an owner checks before calling. Districts show here on small screens; from lg the area map beside the contact card shows them. */
+/** The terms an owner checks before calling. */
 export function MasterFacts({ master, now }: { master: MasterDetail; now: number }) {
   const t = useTranslations();
   const districtName = useDistrictName();

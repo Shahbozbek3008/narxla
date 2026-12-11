@@ -1,5 +1,22 @@
 export type Role = 'USER' | 'MASTER' | 'ADMIN';
-export type Category = 'TILING' | 'ELECTRICAL' | 'PLUMBING' | 'DRYWALL' | 'PAINTING' | 'AIR_CONDITIONING';
+export type Category =
+  | 'RENOVATION'
+  | 'TILING'
+  | 'DRYWALL'
+  | 'PAINTING'
+  | 'PLASTERING'
+  | 'FLOORING'
+  | 'ELECTRICAL'
+  | 'PLUMBING'
+  | 'HEATING'
+  | 'AIR_CONDITIONING'
+  | 'MASONRY'
+  | 'ROOFING'
+  | 'FACADE'
+  | 'WELDING'
+  | 'INSTALLATION';
+
+export type CategoryGroup = 'FINISHING' | 'SYSTEMS' | 'CONSTRUCTION' | 'FITTING';
 export type JobSort = 'newest' | 'budget-high' | 'budget-low';
 export type ModStatus = 'PENDING' | 'ACTIVE' | 'REJECTED' | 'BLOCKED';
 export type JobStatus = 'PENDING' | 'ACTIVE' | 'CLOSED' | 'EXPIRED' | 'REJECTED' | 'BLOCKED';

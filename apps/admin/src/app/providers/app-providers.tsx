@@ -22,6 +22,8 @@ function UiTextBridge({ children }: { children: ReactNode }) {
     previous: t('previous'),
     next: t('next'),
     gallery: t('gallery'),
+    search: t('search'),
+    noResults: t('noResults'),
   };
   return <UiTextProvider value={value}>{children}</UiTextProvider>;
 }

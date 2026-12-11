@@ -99,6 +99,7 @@ export function CatalogFilters({ filters, counts }: CatalogFiltersProps) {
         caption={t('category')}
         resetValue={ALL_CATEGORIES}
         options={categoryOptions}
+        searchable
         icon={<PathIcon d={category === ALL_CATEGORIES ? ALL_CATEGORIES_ICON : CATEGORY_ICONS[category]} size={15} />}
         display={shortLabel}
         align="end"

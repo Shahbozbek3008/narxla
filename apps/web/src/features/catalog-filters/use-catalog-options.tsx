@@ -5,6 +5,7 @@ import {
   ALL_CATEGORIES_ICON,
   ALL_DISTRICTS,
   CATEGORIES,
+  CATEGORY_GROUP_OF,
   CATEGORY_ICONS,
   districtsOf,
   type Category,
@@ -21,6 +22,7 @@ export function useCategoryOptions(
   counts?: Record<Category, number>,
 ): SelectOption<CategoryValue>[] {
   const t = useTranslations("categories");
+  const tGroup = useTranslations("categoryGroups");
   return useMemo(() => {
     const total = counts
       ? Object.values(counts).reduce((sum, value) => sum + value, 0)
@@ -37,9 +39,10 @@ export function useCategoryOptions(
         label: t(category),
         icon: <PathIcon d={CATEGORY_ICONS[category]} size={15} />,
         count: counts?.[category],
+        group: tGroup(CATEGORY_GROUP_OF[category]),
       })),
     ];
-  }, [t, counts]);
+  }, [t, tGroup, counts]);
 }
 
 export function useDistrictOptions(): SelectOption<string>[] {

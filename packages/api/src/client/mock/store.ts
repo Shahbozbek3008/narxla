@@ -6,7 +6,7 @@ type MockState = { version: number; db: Database; sessions: Map<string, string>;
 const GLOBAL_KEY = Symbol.for('e-master.mock');
 const LATENCY_MS = 220;
 /** Bump when fixtures change shape: a dev server that kept the old seed on globalThis reseeds the data and keeps its sessions. */
-const SEED_VERSION = 2;
+const SEED_VERSION = 3;
 
 function state(): MockState {
   const holder = globalThis as typeof globalThis & { [GLOBAL_KEY]?: MockState };

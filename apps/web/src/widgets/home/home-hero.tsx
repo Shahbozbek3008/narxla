@@ -192,6 +192,7 @@ export function HomeHero({ master, job, now }: HomeHeroProps) {
               title={t("filters.category")}
               resetValue={ALL_CATEGORIES}
               options={categoryOptions}
+              searchable
               aria-label={t("filters.category")}
               renderTrigger={(state) => (
                 <HeroCell

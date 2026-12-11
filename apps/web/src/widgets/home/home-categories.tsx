@@ -13,7 +13,7 @@ export function HomeCategories() {
   return (
     <BlurFade as="section" inView className="mt-[clamp(40px,8vw,104px)]">
       <SectionHeading eyebrow={t('home.categoriesEyebrow')} title={t('home.categoriesTitle')} />
-      <div className="mt-5 grid grid-cols-2 gap-2 lg:grid-cols-3">
+      <div className="mt-5 grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-4">
         {CATEGORIES.map((category, index) => (
           <BlurFade key={category} inView delay={staggerDelay(index)}>
             <MagicCard className="rounded-xl">

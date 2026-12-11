@@ -9,6 +9,8 @@ export type UiText = {
   previous: string;
   next: string;
   gallery: string;
+  search: string;
+  noResults: string;
 };
 
 const FALLBACK: UiText = {
@@ -18,6 +20,8 @@ const FALLBACK: UiText = {
   previous: 'Previous',
   next: 'Next',
   gallery: 'Gallery',
+  search: 'Search',
+  noResults: 'Nothing found',
 };
 
 const UiTextContext = createContext<UiText>(FALLBACK);

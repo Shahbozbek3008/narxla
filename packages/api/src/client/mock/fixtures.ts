@@ -1,7 +1,8 @@
 import { EMPTY_MASTER_TERMS } from '../../dicts';
 import type { Category, GeoPoint, JobStatus, MasterTerms, Media, ModStatus, PriceUnit, Rating, Rejection, ReportReason, ReportStatus, ReportTarget, Role } from '../../model';
 
-const PHOTOS: Record<Category | 'GENERAL', string[]> = {
+// New categories have no demo photos yet and borrow the general set.
+const PHOTOS: Partial<Record<Category, string[]>> & { GENERAL: string[] } = {
   TILING: ['1584622650111-993a426fbf0a', '1552321554-5fefe8c9ef14', '1600566752355-35792bedcfea', '1620626011761-996317b8d101', '1507652313519-d4e9174996dd', '1564540586988-aa4e53c3d799'],
   ELECTRICAL: ['1621905251189-08b45d6a269e', '1558618666-fcd25c85cd64', '1621905252507-b35492cc74b4', '1555963966-b7ae5404b6ed'],
   PLUMBING: ['1585704032915-c3400ca199e7', '1607472586893-edb57bdc0e39', '1581244277943-fe4a9c777189'],
@@ -14,7 +15,7 @@ const PHOTOS: Record<Category | 'GENERAL', string[]> = {
 const SAMPLE_VIDEO = 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4';
 
 const photoUrl = (category: Category | 'GENERAL', index: number) => {
-  const list = PHOTOS[category];
+  const list = PHOTOS[category] ?? PHOTOS.GENERAL;
   return `https://images.unsplash.com/photo-${list[index % list.length]}?w=1200&q=75&auto=format&fit=crop`;
 };
 
@@ -268,6 +269,10 @@ export function seedDatabase() {
     job('j6', 'u-owner-6', 'TILING', 'Oshxona fartugiga kafel', 'Fartuk 3 m, balandligi 60 sm. Kafel tayyor.', 'mirzo-ulugbek', 'Buyuk Ipak Yo‘li, 78-uy', { lat: 41.3245, lng: 69.3348 }, '2 m²', '1–1,5 mln so‘m', 'Shu oy', 2 * DAY + HOUR, 2),
     job('j7', 'u-owner-7', 'PLUMBING', 'Hovli uyda santexnika', 'Hammom va oshxonaga yangi trubalar, kotyol ulanishi.', 'yashnobod', 'Taraqqiyot ko‘chasi, 8', { lat: 41.3003, lng: 69.3352 }, '6 nuqta', null, 'Shu oy', 3 * DAY, 5, 'PENDING'),
     job('j8', 'u-owner-1', 'PAINTING', 'Balkon devorini bo‘yash', 'Bo‘yash kerak.', 'yunusobod', 'Yunusobod 11-mavze, 14-uy', { lat: 41.3651, lng: 69.2881 }, '—', null, 'Shu oy', 4 * DAY, 0, 'REJECTED', { reason: 'INSUFFICIENT_INFO', comment: 'Ishni batafsilroq yozing va rasm qo‘shing' }),
+    job('j9', 'u-owner-2', 'RENOVATION', '2 xonali kvartirani mukammal ta’mirlash', 'Yangi uy, qora suvoq holatida. Elektr, santexnika, pol, devor va shift — hammasi. Smeta bilan ishlaydigan brigada kerak.', 'mirzo-ulugbek', 'Qorasu-4, 17-uy', { lat: 41.3332, lng: 69.3401 }, '54 m²', '60–75 mln so‘m', 'Keyingi oy', 5 * HOUR, 3),
+    job('j10', 'u-owner-3', 'FLOORING', 'Laminat yotqizish, 3 xona', 'Laminat va podlojka sotib olingan. Eski linoleumni olib tashlash kerak, plintus ham.', 'yakkasaroy', 'Bobur ko‘chasi, 12', { lat: 41.2921, lng: 69.2603 }, '48 m²', '2–2,5 mln so‘m', 'Shu hafta', 20 * HOUR, 2),
+    job('j11', 'u-owner-5', 'WELDING', 'Hovliga temir darvoza va naves', 'Darvoza 3,5 m, kalitka bilan. Mashina uchun polikarbonat naves 6×4 m.', 'olmazor', 'Sebzor mavzesi, 41-uy', { lat: 41.3392, lng: 69.2244 }, '—', null, 'Shu oy', 2 * DAY + 5 * HOUR, 2),
+    job('j12', 'u-owner-6', 'HEATING', 'Kotyol almashtirish va radiatorlar', 'Eski kotyolni ikki konturli kotyolga almashtirish, 6 ta radiator ulash.', 'yashnobod', 'Maxtumquli ko‘chasi, 93', { lat: 41.3078, lng: 69.3205 }, '6 radiator', '3–4 mln so‘m', 'Tezroq', 3 * DAY + 2 * HOUR, 1),
   ];
 
   const reports: ReportRow[] = [

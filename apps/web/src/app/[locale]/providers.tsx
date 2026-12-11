@@ -29,6 +29,8 @@ function UiTextBridge({ children }: UITextBridgeProps) {
       previous: t("previous"),
       next: t("next"),
       gallery: t("gallery"),
+      search: t("search"),
+      noResults: t("noResults"),
     }),
     [t],
   );

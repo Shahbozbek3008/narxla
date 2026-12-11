@@ -90,7 +90,7 @@ export function Preloader({
                     pathLength={1}
                     fill="none"
                     stroke="var(--accent)"
-                    strokeWidth="2.6"
+                    strokeWidth="2.3"
                     strokeLinecap="round"
                     strokeLinejoin="round"
                   />

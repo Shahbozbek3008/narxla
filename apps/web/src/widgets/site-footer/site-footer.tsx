@@ -29,7 +29,7 @@ export function SiteFooter() {
         <div>
           <div className="flex items-center gap-2">
             <LogoMark size={24} />
-            <span className="font-display text-base font-semibold tracking-[-0.03em]">{t('common.brand')}</span>
+            <span className="font-display text-[17px] font-bold tracking-[-0.02em]">{t('common.brand')}</span>
           </div>
           <p className="m-0 mt-2.5 max-w-[300px] text-fg-3">{t('footer.tagline')}</p>
         </div>

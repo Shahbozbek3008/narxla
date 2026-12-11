@@ -15,7 +15,7 @@ export function LogoMark({ size = 26, className }: { size?: number; className?: 
   return (
     <span aria-hidden data-logo-mark style={{ width: size, height: size }} className={cn('grid shrink-0 place-items-center text-fg', className)}>
       <svg width={size} height={size} viewBox="0 0 24 24">
-        <path d={LOGO_ROOF_PATH} fill="none" stroke="var(--accent)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+        <path d={LOGO_ROOF_PATH} fill="none" stroke="var(--accent)" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" />
         <path d={LOGO_HOUSE_PATH} fill="currentColor" fillRule="evenodd" />
       </svg>
     </span>
@@ -25,9 +25,9 @@ export function LogoMark({ size = 26, className }: { size?: number; className?: 
 export function Logo({ size = 'md', badge, className }: LogoProps) {
   const small = size === 'sm';
   return (
-    <span className={cn('flex items-center gap-2 text-fg', className)}>
+    <span className={cn('flex items-center gap-[7px] text-fg', className)}>
       <LogoMark size={small ? 26 : 30} />
-      <span className={cn('font-display font-semibold tracking-[-0.035em]', small ? 'text-base' : 'text-[17px]')}>e-usta</span>
+      <span className={cn('font-display font-bold tracking-[-0.02em]', small ? 'text-[17px]' : 'text-[19px]')}>e-usta</span>
       {badge && (
         <span className="flex h-[18px] items-center rounded bg-s3 px-1.5 font-mono text-[10px] tracking-[.06em] text-fg-2">{badge}</span>
       )}

@@ -294,8 +294,8 @@ html[data-pl-handoff] header [data-logo-mark] {
   margin-top: 4px;
   font-family: var(--font-display);
   font-size: 22px;
-  font-weight: 600;
-  letter-spacing: -0.03em;
+  font-weight: 700;
+  letter-spacing: -0.02em;
   line-height: 1;
   transition:
     opacity 0.3s ease,
